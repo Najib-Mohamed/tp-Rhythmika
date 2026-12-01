@@ -2,6 +2,8 @@
 
 Création d'un site d'e-commerce factice sur les instruments de musique pour les 2 classes de Webdev 2026.
 
+[Aller au journal.md](journal.md)
+
 ## Projet instruments de musique
 
 Choix de la famille ou des sortes d'instruments :

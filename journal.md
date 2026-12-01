@@ -1,0 +1,25 @@
+#journal entre claude et moi
+
+ce fichier ne doit pas etre suivi ni modofier par claude
+[Retour au RAEDME](README.md)
+
+
+## étape 1
+<!-- branche choix -->
+Action :
+on remplis "claude.md" avec nos choix d'instrument.
+Encuite:
+    claude
+    /init
+    => corriger
+    -> ok cfo
+    
+## étape 2
+<!-- branche docteur -->
+
+Action:
+    creation du fichier "jounal.md" qui va lister notre conversation avec claude
+    /doctor
+    => 1. répére tout
+    =>2. mode manuel pour le moment
+    
