@@ -1,0 +1,27 @@
+# VCS et outillage
+.git
+.gitattributes
+.gitignore
+.idea
+.claude
+documentation-dev
+
+# Secrets et environnement local
+.env.local
+.env.local.php
+.env.*.local
+.env.docker
+
+# Dépendances et fichiers générés
+vendor
+var
+node_modules
+public/bundles
+public/assets
+public/uploads
+public/media
+.phpunit.cache
+
+# Documentation de travail
+*.md
+!README.md
