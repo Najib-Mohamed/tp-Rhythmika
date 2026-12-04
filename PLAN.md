@@ -18,10 +18,10 @@ Chaque étape indique l'agent à utiliser (voir `.claude/models.md`) et se termi
 
 Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : **à trancher avant l'étape 4**.
 
-- [ ] Choisir la **famille d'instruments** (remplacer `[VOTRE CHOIX]` dans le `README.md`).
-- [ ] Définir le **public cible**.
-- [ ] Lister les **langues étrangères** de la future traduction (peut attendre l'étape 13).
-- [ ] Reporter ces décisions dans `.claude/MEMORY.md` (section « Décisions »).
+- [x] Choisir la **famille d'instruments** (remplacer `[VOTRE CHOIX]` dans le `README.md`) : percussions (2026-12-01).
+- [x] Définir le **public cible** : passionnés de musique et débutants (2026-12-01).
+- [x] Lister les **langues étrangères** de la future traduction (peut attendre l'étape 13) : anglais, néerlandais, arabe à confirmer (2026-12-01).
+- [x] Reporter ces décisions dans `.claude/MEMORY.md` (section « Décisions ») (2026-12-01).
 - [x] Ajouter un `.gitattributes` (fins de ligne LF).
 - [x] Mettre à jour le « Point de reprise » de `.claude/MEMORY.md` (fait le 2026-11-27, branche `feature/03-install-prerequis`).
 
@@ -29,12 +29,12 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `devops` (Sonnet)
 
-- [ ] `compose.yaml` avec les 5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit).
-- [ ] Dossier `docker/` : `Dockerfile` PHP (extensions `intl`, `pdo_mysql`, `gd`/`imagick` pour Liip, `opcache`, Composer), configuration Nginx.
-- [ ] Volumes persistants pour la base, healthcheck MariaDB.
-- [ ] Ports : site `8000`, phpMyAdmin `8080`, Mailpit `8025`.
-- [ ] Attention WSL : travailler dans le système de fichiers Linux (`/home/...`), pas dans `/mnt/c/...` (performances et droits).
-- [ ] Vérification : `docker compose up -d --build` puis `docker compose ps` (tous les services `healthy` / `running`).
+- [x] `compose.yaml` avec les 5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit).
+- [x] Dossier `docker/` : `Dockerfile` PHP (extensions `intl`, `pdo_mysql`, `gd`/`imagick` pour Liip, `opcache`, Composer), configuration Nginx.
+- [x] Volumes persistants pour la base, healthcheck MariaDB.
+- [x] Ports : site `8000`, phpMyAdmin `8080`, Mailpit `8025`.
+- [x] Attention WSL : distro passée en WSL2 ; projet laissé sous `/mnt/c/...` par choix de l'utilisateur, droits d'écriture vérifiés dans le conteneur (2026-12-04).
+- [x] Vérification : `docker compose up -d --build` puis `docker compose ps` (tous les services `healthy` / `running`) (2026-12-04).
 
 ## Étape 2 — Squelette Symfony 7.4 LTS
 

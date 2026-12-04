@@ -11,6 +11,8 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 **Langue** : tout en français — commentaires, messages de validation, commits, documentation, échanges. Des langues étrangères pourront être ajoutées dans un second temps au projet.
 
+**Référentiel :** `Cahier des charges — TP-WEB2026 Symfony With Claude.md` fait foi (périmètre, livrables, critères d'évaluation) ; `PLAN.md` donne la feuille de route en étapes 0 à 13 avec l'agent de chaque étape. Les choix propres au stagiaire (famille d'instruments, public cible, langues) sont dans `README.md` et doivent être reportés dans `.claude/MEMORY.md`.
+
 **État actuel du dépôt :** voir « Point de reprise » et « À faire » dans `.claude/MEMORY.md`. Les §2.1, §3, §4 et §5 décrivent la stack et l'architecture **cibles** (le squelette Symfony et `compose.yaml` ne sont pas encore créés) : vérifier l'existence d'un fichier avant de s'y fier et créer les éléments manquants conformément à ce document.
 
 ---
@@ -21,10 +23,12 @@ En mode développement, **toutes les briques importantes tournent dans des conte
 ### 2.1 Services Docker (`compose.yaml`)
 Cinq services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). Détail : `compose.yaml` et `docs/devops/docker-setup.md` (à créer).
 
+Poste de dev : Docker sous **WSL2** (Windows 11). Le projet doit rester dans le système de fichiers Linux (`/home/...`), jamais sous `/mnt/c/...` (performances des volumes et droits).
+
 ### 2.2 Stack Applicative
 - **Langage :** PHP 8.5+ (`declare(strict_types=1);` obligatoire en haut de chaque fichier PHP).
 - **ORM :** Doctrine ORM 3.x (Migrations obligatoires, aucun `doctrine:schema:update --force`).
-- **Front-end :** Twig + **AssetMapper** (zéro Node.js / Webpack) + **Symfony UX** (`ux-twig-component`, `ux-live-component`, `ux-turbo`).
+- **Front-end :** Twig + **AssetMapper** / ImportMap (zéro Node.js / Webpack) + **Symfony UX** (`ux-twig-component`, `ux-live-component`, `ux-turbo`).
 - **Gestion des Images :** `VichUploaderBundle` + `LiipImagineBundle` pour la génération de miniatures, stockées dans `public/uploads/products/`.
 - **Back-office :** `EasyAdminBundle` 5.
 - **Données de démo :** `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (factories), en dépendances `--dev`.
@@ -80,6 +84,7 @@ Toutes les commandes CLI (Composer, Symfony Console, PHPUnit) doivent être exé
 1. **Contrôleurs maigres (Thin Controllers) :** Un contrôleur ne contient aucune logique métier ni requête Doctrine complexe. Il délègue aux Services ou Handlers.
 2. **Validation automatique des entrées :** Utiliser les attributs Symfony 7 (`#[MapRequestPayload]`, `#[MapQueryString]`, `#[MapEntity]`) associés à des DTOs en `readonly class` validés par `Symfony\Component\Validator\Constraints`.
 3. **Injection de dépendances :** Utiliser exclusivement la promotion de propriétés dans le constructeur (`private readonly ...`). Utiliser `#[Autowire]` ou `#[AutowireIterator]` si nécessaire.
+4. **Sécurité imposée (cahier des charges §5) :** CSRF sur tous les formulaires, mots de passe hachés, back-office réservé à `ROLE_ADMIN`, uploads contrôlés (type, taille, nom de fichier), UUID (jamais d'identifiant séquentiel) dans les URL publiques. Audit `auditeur-securite` après l'authentification, après le paiement et avant la préproduction.
 
 ---
 
@@ -115,6 +120,8 @@ Mémoire partagée et versionnée (décisions, préférences, points ouverts) �
 ---
 
 ## 9. Documentation de référence
+
+Déjà présents : cahier des charges (racine), `PLAN.md`, `PREREQUIS.md` (installation du poste), `RESUME.md` (commandes Claude Code).
 
 À lire seulement quand la tâche le demande. **Ces fichiers ne sont pas encore rédigés** : les créer (agent `redacteur-docs` ; ADR de `decisions/` : agent `architecte`) au fur et à mesure que les éléments correspondants existent.
 - Architecture : `docs/architecture/overview.md`
