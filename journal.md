@@ -28,4 +28,12 @@ Action:
 <!-- branche dévops -->
 
 Action :
-    
+    installation des bundeles
+    vich,
+    liip,
+    easy
+    Admin 5,
+    ux live/twig component,
+    workflow,
+    fixtures,
+    foundry.
