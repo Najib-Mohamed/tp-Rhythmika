@@ -40,10 +40,10 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] Générer le squelette `--webapp` **dans le conteneur `php`**.
-- [ ] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit).
-- [ ] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony.
-- [ ] Ne jamais committer `.env.local` ni de secrets.
+- [x] Générer le squelette `--webapp` **dans le conteneur `php`** (Symfony 7.4.25, 2026-12-04).
+- [x] Configurer `.env` / `.env.local` : `DATABASE_URL` (MariaDB 11.4), `MAILER_DSN` (Mailpit) — valeurs de dev dans `.env`, aussi injectées par `compose.yaml` ; connexion vérifiée (2026-12-04).
+- [x] Vérifier que `http://localhost:8000` affiche la page d'accueil Symfony (« Welcome to Symfony! », 2026-12-04).
+- [x] Ne jamais committer `.env.local` ni de secrets (`.env.local` ignoré, vérifié le 2026-12-04).
 
 ## Étape 3 — Installation des bundles
 
