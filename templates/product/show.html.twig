@@ -4,39 +4,88 @@
 {% block meta_description %}{{ product.description|slice(0, 150) }}{% endblock %}
 
 {% block body %}
-    <nav class="breadcrumb" aria-label="Fil d'Ariane">
-        <a href="{{ path('app_home') }}">Accueil</a> /
-        <a href="{{ path('app_catalog') }}">Catalogue</a> /
-        <a href="{{ path('app_catalog', {categorie: product.category.slug}) }}">{{ product.category.name }}</a> /
-        <span>{{ product.name }}</span>
-    </nav>
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl">
 
-    <article class="product-detail">
-        <div class="product-detail__media">
-            {{ include('_partials/product_image.html.twig', {image_filter: 'product_large'}) }}
-        </div>
+        {# FIL D'ARIANE #}
+        <nav aria-label="Fil d'Ariane" class="flex flex-wrap items-center gap-gutter-sm mb-gutter-xl text-light-on-surface-variant">
+            <a href="{{ path('app_home') }}" class="font-label text-label-sm hover:text-light-primary">Accueil</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ path('app_catalog') }}" class="font-label text-label-sm hover:text-light-primary">Boutique</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ path('app_catalog', {categorie: product.category.slug}) }}" class="font-label text-label-sm hover:text-light-primary">{{ product.category.name }}</a>
+            <span aria-hidden="true">/</span>
+            <span class="font-label text-label-sm text-light-on-surface" aria-current="page">{{ product.name }}</span>
+        </nav>
 
-        <div class="product-detail__info">
-            <h1 class="product-detail__title">{{ product.name }}</h1>
-            <dl class="product-detail__meta">
-                {% if product.brand %}<dt>Marque</dt><dd>{{ product.brand }}</dd>{% endif %}
-                <dt>Catégorie</dt><dd><a href="{{ path('app_catalog', {categorie: product.category.slug}) }}">{{ product.category.name }}</a></dd>
-                <dt>Niveau</dt><dd>{{ product.level.label }}</dd>
-            </dl>
-
-            <p class="product-detail__price">{{ product.priceInCents|price }}</p>
-
-            <p class="product-detail__availability product-detail__availability--{{ product.available ? 'in' : 'out' }}">
-                {{ product.available ? 'En stock' : 'Rupture de stock' }}
-            </p>
-
-            {# Emplacement du bouton « Ajouter au panier » (étape 8). #}
-            <button type="button" class="button" disabled>Ajouter au panier</button>
-
-            <div class="product-detail__description">
-                <h2>Description</h2>
-                {{ product.description|nl2br }}
+        <article class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            {# GRANDE IMAGE DU PRODUIT #}
+            <div class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden aspect-[4/3]">
+                {{ include('_partials/product_image.html.twig', {filename: product.imageFilename, alt: product.name, image_filter: 'product_large'}) }}
             </div>
-        </div>
-    </article>
+
+            {# INFORMATIONS & AJOUT AU PANIER #}
+            <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+                <div class="flex flex-col gap-gutter-sm">
+                    <div class="flex items-center gap-gutter-sm">
+                        {% if product.brand %}<span class="font-label text-label-sm uppercase tracking-wider text-light-primary">{{ product.brand }}</span>{% endif %}
+                        <twig:Badge variant="level">{{ product.level.label }}</twig:Badge>
+                    </div>
+                    <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">{{ product.name }}</h1>
+                    <div class="flex items-baseline justify-between gap-gutter-md pt-gutter-xs">
+                        <p class="font-headline text-headline-md text-light-on-surface tabular-nums">{{ product.priceInCents|price }}</p>
+                        {% if product.available %}
+                            <twig:Badge variant="success" class="tabular-nums">{{ product.stock }} en stock</twig:Badge>
+                        {% else %}
+                            <twig:Badge variant="danger">Rupture de stock</twig:Badge>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">{{ product.description|nl2br }}</p>
+
+                {# SÉLECTEUR DE QUANTITÉ + AJOUT AU PANIER : désactivés jusqu'à l'étape 8 (panier). #}
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+                    <div class="inline-flex items-center justify-between border border-light-outline-variant rounded bg-light-surface-container-lowest" role="group" aria-label="Quantité">
+                        <button type="button" disabled aria-label="Diminuer la quantité" class="w-11 h-11 inline-flex items-center justify-center text-light-on-surface disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                        </button>
+                        <span class="font-title text-title-md text-light-on-surface w-10 text-center tabular-nums">1</span>
+                        <button type="button" disabled aria-label="Augmenter la quantité" class="w-11 h-11 inline-flex items-center justify-center text-light-on-surface disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                        </button>
+                    </div>
+                    <twig:Button variant="primary" icon="shopping_bag" size="lg" :disabled="true" class="flex-1">Ajouter au panier</twig:Button>
+                </div>
+
+                {# CARACTÉRISTIQUES : uniquement les champs dont on dispose #}
+                <div class="border-t border-light-outline-variant pt-gutter-lg">
+                    <h2 class="font-title text-title-md text-light-on-surface mb-gutter-md">Caractéristiques</h2>
+                    <dl class="divide-y divide-light-outline-variant border border-light-outline-variant rounded bg-light-surface-container-lowest">
+                        {% if product.brand %}
+                            <div class="px-4 py-3 flex justify-between gap-gutter-md">
+                                <dt class="font-body text-body-md text-light-on-surface-variant">Marque</dt>
+                                <dd class="font-body text-body-md text-light-on-surface text-right">{{ product.brand }}</dd>
+                            </div>
+                        {% endif %}
+                        <div class="px-4 py-3 flex justify-between gap-gutter-md">
+                            <dt class="font-body text-body-md text-light-on-surface-variant">Catégorie</dt>
+                            <dd class="font-body text-body-md text-light-on-surface text-right"><a class="hover:text-light-primary" href="{{ path('app_catalog', {categorie: product.category.slug}) }}">{{ product.category.name }}</a></dd>
+                        </div>
+                        <div class="px-4 py-3 flex justify-between gap-gutter-md">
+                            <dt class="font-body text-body-md text-light-on-surface-variant">Niveau recommandé</dt>
+                            <dd class="font-body text-body-md text-light-on-surface text-right">{{ product.level.label }}</dd>
+                        </div>
+                        <div class="px-4 py-3 flex justify-between gap-gutter-md">
+                            <dt class="font-body text-body-md text-light-on-surface-variant">Disponibilité</dt>
+                            <dd class="font-body text-body-md text-light-on-surface text-right">{{ product.available ? 'En stock' : 'Rupture de stock' }}</dd>
+                        </div>
+                        <div class="px-4 py-3 flex justify-between gap-gutter-md">
+                            <dt class="font-body text-body-md text-light-on-surface-variant">Référence</dt>
+                            <dd class="font-body text-body-md text-light-on-surface text-right break-all">{{ product.slug }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </article>
+    </div>
 {% endblock %}

@@ -1,0 +1,11 @@
+{# En-tête de section de l'accueil. Variables : eyebrow, title, link_label, link_url. #}
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-lg lg:mb-gutter-xl">
+    <div>
+        <p class="font-label text-label-sm uppercase tracking-wider text-light-primary mb-gutter-xs">{{ eyebrow }}</p>
+        <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">{{ title }}</h2>
+    </div>
+    <a href="{{ link_url }}" class="inline-flex items-center gap-gutter-xs text-light-on-surface hover:text-light-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+        <span class="font-label text-label-lg">{{ link_label }}</span>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+    </a>
+</div>

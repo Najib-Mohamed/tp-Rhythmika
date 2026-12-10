@@ -1,0 +1,29 @@
+{#
+    Bouton / lien d'action du design Rhythmika (button-primary, button-with-icon…).
+    Props : href (rend un <a> si renseigné), variant (primary | outline | dark-outline | muted),
+            icon (nom Material Symbols), type, disabled, block (pleine largeur), size (md | lg).
+    Usage : <twig:Button href="..." variant="primary" icon="arrow_forward">Libellé</twig:Button>
+#}
+{% props href = null, variant = 'primary', icon = null, type = 'button', disabled = false, block = false, size = 'md' %}
+{% set variants = {
+    'primary': 'bg-light-primary text-light-on-primary hover:bg-light-primary-container',
+    'outline': 'border border-light-outline-variant text-light-on-surface hover:border-light-primary',
+    'dark-outline': 'border border-dark-outline-variant text-light-inverse-on-surface hover:border-dark-primary',
+    'muted': 'bg-light-surface-container-high text-light-on-surface-variant cursor-not-allowed',
+} %}
+{% set classes = 'inline-flex items-center justify-center gap-gutter-sm min-h-11 rounded transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-light-primary '
+    ~ (size == 'lg' ? 'px-6 py-3 ' : 'px-4 py-2.5 ')
+    ~ (block ? 'w-full ' : '')
+    ~ variants[variant] %}
+{% set icon_size = size == 'lg' ? 'text-title-lg' : 'text-title-md' %}
+{% if href and not disabled %}
+    <a href="{{ href }}" {{ attributes.defaults({class: classes}) }}>
+        <span class="font-label text-label-lg">{% block content %}{% endblock %}</span>
+        {% if icon %}<span class="material-symbols-outlined {{ icon_size }}" aria-hidden="true">{{ icon }}</span>{% endif %}
+    </a>
+{% else %}
+    <button type="{{ type }}" {{ disabled ? 'disabled' }} {{ attributes.defaults({class: classes}) }}>
+        {% if icon %}<span class="material-symbols-outlined {{ icon_size }}" aria-hidden="true">{{ icon }}</span>{% endif %}
+        <span class="font-label text-label-lg">{{ block('content') }}</span>
+    </button>
+{% endif %}

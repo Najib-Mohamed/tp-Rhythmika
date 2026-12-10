@@ -22,11 +22,11 @@ class ProductRepository extends ServiceEntityRepository
     }
 
     /**
-     * Produits actifs, filtrables par catégorie et niveau, paginés (plus récents d'abord).
+     * Produits actifs, filtrables par catégorie, niveau et budget maximum (en centimes), paginés (plus récents d'abord).
      *
      * @return Paginator<Product>
      */
-    public function findActivePaginated(?string $categorySlug, ?ProductLevel $level, int $page, int $perPage): Paginator
+    public function findActivePaginated(?string $categorySlug, ?ProductLevel $level, int $page, int $perPage, ?int $maxPriceInCents = null): Paginator
     {
         $qb = $this->createActiveQueryBuilder()
             ->orderBy('p.createdAt', 'DESC')
@@ -39,6 +39,10 @@ class ProductRepository extends ServiceEntityRepository
         }
         if (null !== $level) {
             $qb->andWhere('p.level = :level')->setParameter('level', $level);
+        }
+
+        if (null !== $maxPriceInCents) {
+            $qb->andWhere('p.priceInCents <= :maxPrice')->setParameter('maxPrice', $maxPriceInCents);
         }
 
         return new Paginator($qb, fetchJoinCollection: false);

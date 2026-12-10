@@ -1,20 +1,77 @@
-<header class="site-header">
-    <div class="site-header__inner">
-        <a class="site-header__brand" href="{{ path('app_home') }}">Rhythmika</a>
+{#
+    En-tête réutilisable (desktop + mobile avec menu hamburger repliable, contrôleur Stimulus `mobile-menu`).
+    Étapes 7 et 8 : renseigner `links.login`, `links.register`, `links.cart` avec path(...) et fournir `cart_count`.
+#}
+{% set route = app.current_route|default('') %}
+{% set links = {login: null, register: null, cart: null} %}
+{% set cart_count = cart_count|default(0) %}
+{% set home_active = route == 'app_home' %}
+{% set shop_active = route in ['app_catalog', 'app_product_show', 'app_category_show'] %}
+{% set cart_label = cart_count > 0 ? 'Panier, ' ~ cart_count ~ (cart_count > 1 ? ' articles' : ' article') : 'Panier' %}
+{% set link_base = 'font-label text-label-lg py-1 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded ' %}
+{% set link_idle = link_base ~ 'text-light-inverse-on-surface hover:text-dark-primary' %}
+{% set link_active = link_base ~ 'text-dark-primary border-b-2 border-dark-primary' %}
 
-        <nav class="site-nav" aria-label="Navigation principale">
-            <ul class="site-nav__list">
-                <li><a href="{{ path('app_home') }}">Accueil</a></li>
-                <li><a href="{{ path('app_catalog') }}">Catalogue</a></li>
-            </ul>
+<header class="sticky top-0 z-40 bg-light-inverse-surface text-light-inverse-on-surface border-b border-dark-outline-variant"
+        data-controller="mobile-menu"
+        data-action="keydown@window->mobile-menu#closeOnEscape">
+
+    {# DESKTOP #}
+    <div class="hidden lg:flex max-w-7xl mx-auto px-gutter-lg h-20 items-center justify-between gap-gutter-lg">
+        <a href="{{ path('app_home') }}" class="inline-flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-copper-accent" aria-hidden="true"></span>
+            <span class="font-wordmark text-wordmark-lg text-light-inverse-on-surface">RHYTHMIKA</span>
+        </a>
+
+        <nav aria-label="Navigation principale" class="flex items-center gap-gutter-xl">
+            <a href="{{ path('app_home') }}" class="{{ home_active ? link_active : link_idle }}"{% if home_active %} aria-current="page"{% endif %}>Accueil</a>
+            <a href="{{ path('app_catalog') }}" class="{{ shop_active ? link_active : link_idle }}"{% if shop_active %} aria-current="page"{% endif %}>Boutique</a>
+            <a href="{{ path('app_home') }}#categories" class="{{ link_idle }}">Catégories</a>
         </nav>
 
-        <div class="site-header__actions">
-            {# Emplacements : liens activés aux étapes 7 (compte) et 8 (panier). #}
-            <span class="site-header__account" aria-disabled="true">Compte</span>
-            <span class="site-header__cart" aria-disabled="true">Panier</span>
+        <div class="flex items-center gap-gutter-md">
+            <twig:HeaderLink :href="links.login" class="font-label text-label-lg text-light-inverse-on-surface hover:text-dark-primary transition-colors duration-state-change px-gutter-sm py-2">Connexion</twig:HeaderLink>
+            <twig:HeaderLink :href="links.register" class="font-label text-label-lg text-light-inverse-on-surface border border-dark-outline-variant hover:border-dark-primary rounded px-gutter-md py-2 transition-colors duration-state-change">Inscription</twig:HeaderLink>
+            <twig:HeaderLink :href="links.cart" :aria-label="cart_label" class="inline-flex items-center gap-gutter-sm min-h-11 px-gutter-md py-2 rounded bg-dark-surface-container hover:bg-dark-surface-container-high text-light-inverse-on-surface transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+                <span class="font-label text-label-lg">Panier</span>
+                {# Le badge n'apparaît que lorsque le panier contient des articles (étape 8). #}
+                {% if cart_count > 0 %}
+                    <twig:Badge variant="counter" class="min-w-5 h-5 px-1.5 justify-center" aria-hidden="true">{{ cart_count }}</twig:Badge>
+                {% endif %}
+            </twig:HeaderLink>
         </div>
     </div>
 
-    <twig:CategoryNav />
+    {# MOBILE #}
+    <div class="lg:hidden px-gutter-md h-16 flex items-center justify-between gap-gutter-sm">
+        <button type="button" data-mobile-menu-target="button" data-action="mobile-menu#toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Ouvrir le menu de navigation" class="inline-flex items-center justify-center w-11 h-11 rounded text-light-inverse-on-surface hover:text-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-mobile-menu-target="icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+
+        <a href="{{ path('app_home') }}" class="inline-flex items-center gap-gutter-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">
+            <span class="inline-block w-2 h-2 rounded-full bg-copper-accent" aria-hidden="true"></span>
+            <span class="font-wordmark text-wordmark-lg text-light-inverse-on-surface">RHYTHMIKA</span>
+        </a>
+
+        <twig:HeaderLink :href="links.cart" :aria-label="cart_label" class="relative inline-flex items-center justify-center w-11 h-11 rounded text-light-inverse-on-surface hover:text-dark-primary">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+            {% if cart_count > 0 %}
+                <twig:Badge variant="counter" class="absolute top-1 right-1 min-w-5 h-5 px-1 justify-center" aria-hidden="true">{{ cart_count }}</twig:Badge>
+            {% endif %}
+        </twig:HeaderLink>
+    </div>
+
+    {# MENU HAMBURGER REPLIABLE #}
+    <nav id="mobile-menu" data-mobile-menu-target="menu" aria-label="Navigation mobile" class="hidden lg:hidden border-t border-dark-outline-variant bg-light-inverse-surface">
+        <div class="px-gutter-md py-gutter-lg flex flex-col gap-gutter-md">
+            <a href="{{ path('app_home') }}" class="font-title text-title-md py-2 {{ home_active ? 'text-dark-primary' : 'text-light-inverse-on-surface' }}"{% if home_active %} aria-current="page"{% endif %}>Accueil</a>
+            <a href="{{ path('app_catalog') }}" class="font-title text-title-md py-2 {{ shop_active ? 'text-dark-primary' : 'text-light-inverse-on-surface' }}"{% if shop_active %} aria-current="page"{% endif %}>Boutique</a>
+            <a href="{{ path('app_home') }}#categories" data-action="mobile-menu#close" class="font-title text-title-md text-light-inverse-on-surface py-2">Catégories</a>
+            <div class="pt-gutter-sm border-t border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <twig:HeaderLink :href="links.login" class="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded border border-dark-outline-variant text-light-inverse-on-surface font-label text-label-lg">Connexion</twig:HeaderLink>
+                <twig:HeaderLink :href="links.register" class="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Inscription</twig:HeaderLink>
+            </div>
+        </div>
+    </nav>
 </header>

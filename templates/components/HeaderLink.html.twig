@@ -1,0 +1,10 @@
+{#
+    Lien de l'en-tête. Sans `href`, le lien est inactif (aria-disabled), en attendant la page cible
+    (connexion, inscription, panier : étapes 7 et 8).
+#}
+{% props href = null %}
+{% if href %}
+    <a href="{{ href }}" {{ attributes }}>{% block content %}{% endblock %}</a>
+{% else %}
+    <a role="link" aria-disabled="true" tabindex="-1" {{ attributes.defaults({class: 'cursor-not-allowed opacity-50'}) }}>{{ block('content') }}</a>
+{% endif %}

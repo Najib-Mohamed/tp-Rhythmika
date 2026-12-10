@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Dto\CatalogFilter;
+use App\Dto\FeaturedCategory;
 use App\Entity\Category;
 use App\Entity\Product;
 use App\Enum\ProductLevel;
@@ -18,6 +19,11 @@ use Doctrine\ORM\Tools\Pagination\Paginator;
 final readonly class CatalogService
 {
     public const PER_PAGE = 12;
+
+    /**
+     * Paliers proposés pour le filtre « Budget maximum » (en euros entiers).
+     */
+    public const BUDGET_STEPS = [50, 100, 200, 500, 1000, 2000];
 
     public function __construct(
         private ProductRepository $productRepository,
@@ -33,6 +39,16 @@ final readonly class CatalogService
         return $this->categoryRepository->findAllOrdered();
     }
 
+    /**
+     * Catégories à mettre en avant : celles qui comptent le plus de produits actifs.
+     *
+     * @return list<FeaturedCategory>
+     */
+    public function getFeaturedCategories(int $limit = 3): array
+    {
+        return $this->categoryRepository->findFeatured($limit);
+    }
+
     public function findCategoryBySlug(string $slug): ?Category
     {
         return $this->categoryRepository->findOneBy(['slug' => $slug]);
@@ -43,7 +59,7 @@ final readonly class CatalogService
      */
     public function search(CatalogFilter $filter): Paginator
     {
-        return $this->productRepository->findActivePaginated($filter->categorie, $filter->niveau, $filter->page, self::PER_PAGE);
+        return $this->productRepository->findActivePaginated($filter->categorie, $filter->niveau, $filter->page, self::PER_PAGE, $filter->prixMaxEnCentimes());
     }
 
     /**

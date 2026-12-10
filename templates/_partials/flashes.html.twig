@@ -1,9 +1,33 @@
+{# Messages flash : toasts en bas à droite (succès : success-container, erreur : light-error-container). #}
 {% if app.request.hasPreviousSession %}
-    <div class="flash-messages" role="status">
-        {% for type, messages in app.flashes %}
-            {% for message in messages %}
-                <p class="flash flash--{{ type }}">{{ message }}</p>
+    {% set styles = {
+        'success': 'bg-success-container text-on-success-container border-success',
+        'error': 'bg-light-error-container text-light-on-error-container border-light-error',
+        'danger': 'bg-light-error-container text-light-on-error-container border-light-error',
+        'warning': 'bg-warning-container text-on-warning-container border-warning',
+        'notice': 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant',
+        'info': 'bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant',
+    } %}
+    {% set icons = {'success': 'check_circle', 'error': 'error', 'danger': 'error', 'warning': 'warning'} %}
+    {% set flashes = app.flashes %}
+    {% if flashes|length %}
+        <div class="fixed bottom-gutter-lg right-gutter-lg left-gutter-lg sm:left-auto z-50 flex flex-col items-end gap-gutter-sm">
+            {% for type, messages in flashes %}
+                {% for message in messages %}
+                    {% set is_error = type in ['error', 'danger'] %}
+                    <div class="flash flash--{{ type }} flex items-center gap-gutter-md px-4 py-3 rounded border max-w-md {{ styles[type]|default(styles.notice) }}"
+                         role="{{ is_error ? 'alert' : 'status' }}"
+                         {% if is_error %}aria-live="assertive"{% else %}aria-live="polite"{% endif %}
+                         data-controller="flash"
+                         data-flash-delay-value="{{ is_error ? 0 : 5000 }}">
+                        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">{{ icons[type]|default('info') }}</span>
+                        <p class="font-body text-body-md font-medium">{{ message }}</p>
+                        <button type="button" data-action="flash#dismiss" aria-label="Fermer la notification" class="inline-flex items-center justify-center p-1 rounded hover:bg-light-surface-container-lowest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                        </button>
+                    </div>
+                {% endfor %}
             {% endfor %}
-        {% endfor %}
-    </div>
+        </div>
+    {% endif %}
 {% endif %}

@@ -15,9 +15,9 @@ final class HomeController extends AbstractController
     public function index(CatalogService $catalog): Response
     {
         return $this->render('home/index.html.twig', [
-            'categories' => $catalog->getCategories(),
-            'latest_products' => $catalog->getLatestAvailable(8),
-            'beginner_products' => $catalog->getBeginnerSelection(4),
+            'featured_categories' => $catalog->getFeaturedCategories(3),
+            'latest_products' => $catalog->getLatestAvailable(3),
+            'beginner_products' => $catalog->getBeginnerSelection(3),
         ]);
     }
 }

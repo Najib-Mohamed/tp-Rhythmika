@@ -6,21 +6,29 @@
         <title>{% block title %}Rhythmika{% endblock %} | Rhythmika</title>
         <meta name="description" content="{% block meta_description %}Rhythmika, boutique de percussions pour passionnés et débutants.{% endblock %}">
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🥁</text></svg>">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=Outfit:wght@700;800&amp;display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
         {% block stylesheets %}{% endblock %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body class="{% block body_class %}{% endblock %}">
-        {% block header %}{{ include('_partials/header.html.twig') }}{% endblock %}
+    <body class="bg-light-surface text-light-on-surface font-body antialiased {% block body_class %}{% endblock %}">
+        <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-gutter-sm focus:left-gutter-sm focus:z-50 focus:px-gutter-md focus:py-gutter-sm focus:rounded focus:bg-light-primary focus:text-light-on-primary">Aller au contenu</a>
+
+        <div class="min-h-screen flex flex-col">
+            {% block header %}{{ include('_partials/header.html.twig') }}{% endblock %}
+
+            <main class="flex-1" id="contenu">
+                {% block body %}{% endblock %}
+            </main>
+
+            {% block footer %}{{ include('_partials/footer.html.twig') }}{% endblock %}
+        </div>
 
         {% block flashes %}{{ include('_partials/flashes.html.twig') }}{% endblock %}
-
-        <main class="site-main" id="contenu">
-            {% block body %}{% endblock %}
-        </main>
-
-        {% block footer %}{{ include('_partials/footer.html.twig') }}{% endblock %}
     </body>
 </html>

@@ -1,8 +1,8 @@
 {# Variables : products (itérable) #}
-<div class="product-grid">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
     {% for product in products %}
         {{ include('_partials/product_card.html.twig') }}
     {% else %}
-        <p class="product-grid__empty">Aucun produit ne correspond à votre recherche.</p>
+        <p class="col-span-full py-gutter-xl text-center font-body text-body-lg text-light-on-surface-variant">Aucun produit ne correspond à votre recherche.</p>
     {% endfor %}
 </div>
