@@ -4,19 +4,17 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-04** — Branche `devops`. Étapes 0, 1 et 2 de `PLAN.md` terminées.
-  - Stack Docker démarrée sous WSL2 : PHP 8.5.13, Composer 2.11.3, MariaDB 11.4 et Mailpit.
-  - Squelette Symfony 7.4.25 LTS `webapp` en place : `http://localhost:8000` affiche « Welcome to Symfony! ».
-  - Connexion à MariaDB vérifiée (`dbal:run-sql "SELECT 1"`, base `app`). `MAILER_DSN=smtp://mailer:1025`.
-  - Les recettes Docker de Flex sont désactivées (`extra.symfony.docker: false`) pour ne pas écraser notre `compose.yaml`.
-  - `declare(strict_types=1);` ajouté à `src/Kernel.php` et `tests/bootstrap.php`.
-  - Lints OK. PHPUnit 13.5.1 : aucun test pour l'instant.
-  - Prochaine étape : **étape 3** (installation des bundles).
-  - Point en attente côté git : `assets/vendor/` a été commité avant d'être ignoré ; l'utilisateur doit lancer `git rm -r --cached assets/vendor`.
+- **2026-12-10** — Branche `modele-donnees`. Étapes 0 à 4 de `PLAN.md` terminées (étapes 0 à 3 : voir les fiches `documentation-dev/` jusqu'au 2026-12-04).
+  - Étape 4 : entités `User`, `Category`, `Product`, `Order` (table `orders`), `OrderItem` ; enums `OrderStatus` et `ProductLevel` ; `TimestampableTrait` ; `InsufficientStockException` ; 5 repositories.
+  - Migration `Version20261210102222` appliquée et réversible ; `doctrine:schema:validate` OK. Elle crée aussi `messenger_messages` (transport Doctrine de Messenger, conservé).
+  - Schéma : `docs/architecture/database-schema.md` ; décision : ADR `docs/architecture/decisions/0001-modele-de-donnees.md`.
+  - Constructeurs : `Product(Category, name, slug, description, priceInCents)`, `Category(name, slug)`, `Order(User)`, `User(email, firstName, lastName)`. Stock modifié uniquement par `increaseStock()` / `decrementStock()`.
+  - Docker Desktop doit être lancé sous Windows, sinon `docker` est introuvable dans WSL.
+  - Aucun test PHPUnit encore (tests des entités à écrire par `testeur`).
+  - Prochaine étape : **étape 5** (données de démo, factories et story Foundry, agent `testeur`).
 
 ## À faire
 
-- [ ] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -30,7 +28,9 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Public cible : **passionnés de musique et débutants** (2026-12-01).
 - Langues de la future traduction : **anglais, néerlandais** ; arabe à confirmer (2026-12-01).
 - Emplacement du projet : il **reste sous `/mnt/c/Users/mohan/Desktop/tp-Rhythmika`** (choix de l'utilisateur, 2026-12-04) malgré la recommandation `/home/...` de `CLAUDE.md` — ne plus proposer de le déplacer.
+- Modèle de données (ADR 0001, 2026-12-10) : entités `User`, `Category` (type d'instrument, un niveau), `Product`, `Order` (table `orders`), `OrderItem` ; UUIDv7 pour toutes (BINARY(16)) ; montants `INT UNSIGNED` en centimes ; `OrderItem` immuable (`readOnly`, `ON DELETE SET NULL` sur le produit) ; statut via `enumType: OrderStatus` et marking store sur `getMarking()`/`setMarking()`, jamais de `setStatus()` ; dates `datetime_immutable` via `TimestampableTrait`. Ajout validé le 2026-12-10 : `Product::level` (enum `ProductLevel`) et `Product::slug` unique. Détail : `docs/architecture/database-schema.md`.
 
 ## Points ouverts
 
 - Langue arabe de la future traduction : à confirmer.
+- Modèle de données (ADR 0001) : adresse de livraison et référence lisible de commande (étape 9), verrouillage du stock (étape 10), vérification d'email (étape 7), traduction du contenu.
