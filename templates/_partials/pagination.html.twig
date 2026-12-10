@@ -1,12 +1,33 @@
 {# Variables : route, params, page, page_count #}
 {% if page_count > 1 %}
-    <nav class="pagination" aria-label="Pagination">
-        {% if page > 1 %}
-            <a class="pagination__prev" rel="prev" href="{{ path(route, params|merge({page: page - 1})) }}">Précédent</a>
+    {% set item = 'inline-flex items-center justify-center w-11 h-11 rounded tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ' %}
+    {% set pages = [] %}
+    {% for n in 1..page_count %}
+        {% if n == 1 or n == page_count or (n - page)|abs <= 1 %}
+            {% set pages = pages|merge([n]) %}
+        {% elseif (n - page)|abs == 2 %}
+            {% set pages = pages|merge(['…']) %}
         {% endif %}
-        <span class="pagination__current">Page {{ page }} sur {{ page_count }}</span>
+    {% endfor %}
+    <nav class="pagination flex items-center justify-center gap-gutter-sm pt-gutter-lg border-t border-light-outline-variant" aria-label="Pagination du catalogue">
+        {% if page > 1 %}
+            <a class="{{ item }}border border-light-outline-variant text-light-on-surface hover:border-light-primary" rel="prev" aria-label="Page précédente" href="{{ path(route, params|merge({page: page - 1})) }}">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+            </a>
+        {% endif %}
+        {% for n in pages %}
+            {% if n == '…' %}
+                <span class="{{ item }}text-light-on-surface-variant" aria-hidden="true">…</span>
+            {% elseif n == page %}
+                <a class="{{ item }}bg-light-inverse-surface text-light-inverse-on-surface" aria-current="page" aria-label="Page {{ n }}" href="{{ path(route, params|merge({page: n})) }}"><span class="font-label text-label-lg">{{ n }}</span></a>
+            {% else %}
+                <a class="{{ item }}border border-light-outline-variant text-light-on-surface hover:border-light-primary" aria-label="Page {{ n }}" href="{{ path(route, params|merge({page: n})) }}"><span class="font-label text-label-lg">{{ n }}</span></a>
+            {% endif %}
+        {% endfor %}
         {% if page < page_count %}
-            <a class="pagination__next" rel="next" href="{{ path(route, params|merge({page: page + 1})) }}">Suivant</a>
+            <a class="{{ item }}border border-light-outline-variant text-light-on-surface hover:border-light-primary" rel="next" aria-label="Page suivante" href="{{ path(route, params|merge({page: page + 1})) }}">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+            </a>
         {% endif %}
     </nav>
 {% endif %}

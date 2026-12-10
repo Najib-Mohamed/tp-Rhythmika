@@ -1,32 +1,76 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Accueil{% endblock %}
+{% block title %}Le rythme est votre signature{% endblock %}
 
 {% block body %}
-    <section class="hero">
-        <h1>Rhythmika, vos percussions</h1>
-        <p>Pour les passionnés de musique comme pour les débutants.</p>
-        <a class="button" href="{{ path('app_catalog') }}">Voir le catalogue</a>
+    {# GRANDE BANNIÈRE : visuel 100 % CSS (aucune image distante) #}
+    <section class="relative bg-light-inverse-surface text-light-inverse-on-surface overflow-hidden">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center lg:min-h-[540px] px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section gap-gutter-lg lg:gap-gutter-xl">
+            <div class="lg:col-span-6 relative z-10 flex flex-col items-start gap-gutter-md lg:gap-gutter-lg">
+                <span class="font-label text-label-sm uppercase tracking-widest text-dark-primary">Instruments de percussion &amp; studio</span>
+                <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-inverse-on-surface text-balance">Le rythme est votre signature.</h1>
+                <p class="font-body text-body-md lg:text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
+                    Batteries, cymbales, caisses claires et percussions à main sélectionnées pour la scène, l'enseignement et le studio, du premier cours aux concerts.
+                </p>
+                <div class="w-full sm:w-auto lg:pt-gutter-sm">
+                    <twig:Button href="{{ path('app_catalog') }}" variant="primary" icon="arrow_forward" size="lg" class="w-full sm:w-auto">Découvrir la boutique</twig:Button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 order-first lg:order-last" aria-hidden="true">
+                <div class="relative aspect-[16/10] w-full rounded overflow-hidden border border-dark-outline-variant bg-deep-black bg-[radial-gradient(circle_at_50%_50%,rgba(200,100,40,0.35),transparent_62%)]">
+                    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[92%] aspect-square rounded-full border border-copper-accent/30"></div>
+                    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[70%] aspect-square rounded-full border border-copper-accent/50"></div>
+                    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[48%] aspect-square rounded-full border-2 border-copper-accent/70"></div>
+                    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[26%] aspect-square rounded-full bg-copper-accent/80 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-headline-md text-deep-black">music_note</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 
-    <section class="home-section" aria-labelledby="home-categories">
-        <h2 id="home-categories">Catégories</h2>
-        <ul class="category-list">
-            {% for category in categories %}
-                <li class="category-list__item">
-                    <a href="{{ path('app_category_show', {slug: category.slug}) }}">{{ category.name }}</a>
-                </li>
-            {% endfor %}
-        </ul>
+    {# CATÉGORIES MISES EN AVANT #}
+    <section id="categories" class="scroll-mt-20 bg-light-surface px-gutter-md lg:px-0 py-gutter-xl lg:py-section border-b border-light-outline-variant" aria-labelledby="home-categories">
+        <div class="max-w-7xl mx-auto lg:px-gutter-lg">
+            {{ include('_partials/section_header.html.twig', {eyebrow: 'Explorer par famille', title: 'Catégories mises en avant', link_label: 'Tout le catalogue', link_url: path('app_catalog')}) }}
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md lg:gap-gutter-lg items-stretch">
+                {% for featured in featured_categories %}
+                    {% set category = featured.category %}
+                    <a href="{{ path('app_catalog', {categorie: category.slug}) }}" class="group flex lg:flex-col items-center lg:items-stretch gap-gutter-md lg:gap-0 p-3 lg:p-0 h-full bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+                        <div class="w-20 h-20 shrink-0 rounded lg:rounded-none lg:w-full lg:h-auto lg:aspect-[4/3] bg-light-surface-container-low overflow-hidden">
+                            {{ include('_partials/product_image.html.twig', {filename: featured.imageFilename, alt: category.name, image_class: 'group-hover:scale-105 transition-transform duration-surface-enter'}) }}
+                        </div>
+                        <div class="flex-1 lg:p-6 flex items-start justify-between gap-gutter-md">
+                            <div>
+                                <p class="font-label text-label-sm uppercase text-light-primary mb-1 tabular-nums">{{ featured.productCount }} instrument{{ featured.productCount > 1 ? 's' }}</p>
+                                <h3 class="font-title text-title-lg lg:font-headline lg:text-headline-md text-light-on-surface lg:mb-1">{{ category.name }}</h3>
+                                {% if category.description %}
+                                    <p class="hidden lg:block font-body text-body-md text-light-on-surface-variant line-clamp-2">{{ category.description }}</p>
+                                {% endif %}
+                            </div>
+                            <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant group-hover:text-light-primary transition-colors duration-state-change" aria-hidden="true">arrow_forward</span>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
     </section>
 
-    <section class="home-section" aria-labelledby="home-latest">
-        <h2 id="home-latest">Nouveautés</h2>
-        {{ include('_partials/product_grid.html.twig', {products: latest_products}) }}
+    {# NOUVEAUTÉS #}
+    <section class="bg-light-surface-container-low px-gutter-md lg:px-0 py-gutter-xl lg:py-section border-b border-light-outline-variant">
+        <div class="max-w-7xl mx-auto lg:px-gutter-lg">
+            {{ include('_partials/section_header.html.twig', {eyebrow: 'Arrivages atelier', title: 'Nouveautés', link_label: 'Voir tout le catalogue', link_url: path('app_catalog')}) }}
+            {{ include('_partials/product_grid.html.twig', {products: latest_products}) }}
+        </div>
     </section>
 
-    <section class="home-section" aria-labelledby="home-beginner">
-        <h2 id="home-beginner">Pour bien débuter</h2>
-        {{ include('_partials/product_grid.html.twig', {products: beginner_products}) }}
+    {# SPÉCIAL DÉBUTANTS #}
+    <section class="bg-light-surface px-gutter-md lg:px-0 py-gutter-xl lg:py-section">
+        <div class="max-w-7xl mx-auto lg:px-gutter-lg">
+            {{ include('_partials/section_header.html.twig', {eyebrow: 'Premiers pas', title: 'Spécial débutants', link_label: 'Tous les modèles débutants', link_url: path('app_catalog', {niveau: 'beginner'})}) }}
+            {{ include('_partials/product_grid.html.twig', {products: beginner_products}) }}
+        </div>
     </section>
 {% endblock %}

@@ -1,3 +1,40 @@
-<footer class="site-footer">
-    <p>&copy; {{ 'now'|date('Y') }} Rhythmika : boutique de percussions (site de démonstration, aucun paiement réel).</p>
+{# Pied de page réutilisable : 4 colonnes en desktop, empilé en mobile. #}
+<footer class="bg-light-inverse-surface text-light-inverse-on-surface border-t border-dark-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section grid grid-cols-2 lg:grid-cols-12 gap-gutter-xl">
+        <div class="col-span-2 lg:col-span-4 flex flex-col gap-gutter-md">
+            <div class="inline-flex items-center gap-gutter-sm">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-copper-accent" aria-hidden="true"></span>
+                <span class="font-wordmark text-wordmark-lg text-light-inverse-on-surface">RHYTHMIKA</span>
+            </div>
+            <p class="font-body text-body-md text-dark-on-surface-variant max-w-prose">
+                Boutique spécialisée dans les instruments de percussion acoustiques et de studio. Le rythme est votre signature.
+            </p>
+        </div>
+
+        <nav aria-label="Liens utiles" class="lg:col-span-2 flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-sm uppercase text-dark-primary mb-gutter-xs">Liens utiles</h3>
+            <a href="{{ path('app_home') }}" class="font-body text-body-md text-light-inverse-on-surface hover:text-dark-primary">Accueil</a>
+            <a href="{{ path('app_catalog') }}" class="font-body text-body-md text-light-inverse-on-surface hover:text-dark-primary">Boutique</a>
+            <a href="{{ path('app_catalog', {niveau: 'beginner'}) }}" class="font-body text-body-md text-light-inverse-on-surface hover:text-dark-primary">Spécial débutants</a>
+        </nav>
+
+        <div class="lg:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-sm uppercase text-dark-primary mb-gutter-xs">Contact</h3>
+            <p class="font-body text-body-md text-light-inverse-on-surface">atelier@rhythmika.fr</p>
+            <p class="font-body text-body-md text-light-inverse-on-surface tabular-nums">+33 1 42 68 55 10</p>
+            <p class="font-body text-body-md text-dark-on-surface-variant">14 rue de l'Échiquier, 75010 Paris</p>
+        </div>
+
+        <div class="col-span-2 lg:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-sm uppercase text-dark-primary mb-gutter-xs">Livraison &amp; Réseaux</h3>
+            <p class="font-body text-body-md text-light-inverse-on-surface">Expédition protégée sous 24h</p>
+            <p class="font-body text-body-md text-dark-on-surface-variant">Offerte dès 150,00 € · Retours 30 jours</p>
+        </div>
+    </div>
+
+    <div class="border-t border-dark-outline-variant">
+        <p class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md font-label text-label-sm text-dark-on-surface-variant">
+            &copy; {{ 'now'|date('Y') }} Rhythmika : site de démonstration, aucun paiement réel.
+        </p>
+    </div>
 </footer>

@@ -1,7 +1,10 @@
-{# Variables : product, image_filter (product_thumb par défaut) #}
-{% set image_filter = image_filter|default('product_thumb') %}
-{% if product.imageFilename %}
-    <img class="product-image" src="{{ ('uploads/products/' ~ product.imageFilename)|imagine_filter(image_filter) }}" alt="{{ product.name }}" loading="lazy">
+{# Variables : filename (nullable), alt, image_filter (product_card par défaut), image_class (optionnel). #}
+{% set image_filter = image_filter|default('product_card') %}
+{% if filename %}
+    <img class="w-full h-full object-cover {{ image_class|default('') }}" src="{{ ('uploads/products/' ~ filename)|imagine_filter(image_filter) }}" alt="{{ alt }}" loading="lazy">
 {% else %}
-    <div class="product-image product-image--placeholder" role="img" aria-label="{{ product.name }} : image non disponible">Pas d'image</div>
+    <div class="w-full h-full flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant bg-light-surface-container" role="img" aria-label="{{ alt }} : image non disponible">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">image</span>
+        <span class="font-label text-label-sm">Pas d'image</span>
+    </div>
 {% endif %}

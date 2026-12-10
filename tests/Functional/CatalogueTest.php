@@ -8,6 +8,7 @@ use App\Enum\ProductLevel;
 use App\Factory\CategoryFactory;
 use App\Factory\ProductFactory;
 use App\Service\PriceFormatter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Uid\UuidV7;
 use Zenstruck\Foundry\Test\Factories;
@@ -182,5 +183,121 @@ final class CatalogueTest extends WebTestCase
         $client->request('GET', '/produit/12');
 
         self::assertResponseStatusCodeSame(404, 'Un identifiant qui n\'est pas un UUID doit répondre 404.');
+    }
+
+    public function testFiltreParBudgetMaximumEnEuros(): void
+    {
+        $client = static::createClient();
+        ProductFactory::createOne(['name' => 'Baguettes pas cheres', 'priceInCents' => 1990]);
+        ProductFactory::createOne(['name' => 'Pile a la limite', 'priceInCents' => 20000]);
+        ProductFactory::createOne(['name' => 'Kit trop cher', 'priceInCents' => 20001]);
+
+        $client->request('GET', '/produits?prixMax=200');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(2, '.product-card', 'prixMax=200 doit retenir les produits à 200,00 € ou moins (bornes incluses).');
+        $contenu = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('Pile a la limite', $contenu, 'Le produit exactement à 200,00 € doit être inclus.');
+        self::assertStringNotContainsString('Kit trop cher', $contenu, 'Un produit à 200,01 € doit être exclu.');
+    }
+
+    public function testFiltresBudgetNiveauEtCategorieCombines(): void
+    {
+        $client = static::createClient();
+        $batteries = CategoryFactory::createOne(['name' => 'Batteries', 'slug' => 'batteries']);
+        ProductFactory::createOne(['category' => $batteries, 'name' => 'Kit eco debutant', 'level' => ProductLevel::Beginner, 'priceInCents' => 9900]);
+        ProductFactory::createOne(['category' => $batteries, 'name' => 'Kit eco expert', 'level' => ProductLevel::Advanced, 'priceInCents' => 9900]);
+        ProductFactory::createOne(['category' => $batteries, 'name' => 'Kit luxe debutant', 'level' => ProductLevel::Beginner, 'priceInCents' => 90000]);
+
+        $client->request('GET', '/produits?categorie=batteries&niveau=beginner&prixMax=100');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(1, '.product-card');
+        self::assertSelectorTextContains('.product-card__title', 'Kit eco debutant');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function prixMaxInvalides(): iterable
+    {
+        yield 'zéro' => ['0'];
+        yield 'négatif' => ['-5'];
+        yield 'non numérique' => ['abc'];
+        yield 'trop élevé' => ['1000001'];
+    }
+
+    #[DataProvider('prixMaxInvalides')]
+    public function testPrixMaxInvalideRepond404(string $valeur): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/produits', ['prixMax' => $valeur]);
+
+        self::assertResponseStatusCodeSame(404, "prixMax={$valeur} doit être rejeté.");
+    }
+
+    public function testParametresVidesDuFormulaireSontIgnores(): void
+    {
+        $client = static::createClient();
+        ProductFactory::createMany(2);
+
+        // Les radios « Toutes / Tous » du formulaire envoient des valeurs vides.
+        $client->request('GET', '/produits?categorie=&niveau=&prixMax=');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(2, '.product-card', 'Des filtres vides ne doivent rien filtrer.');
+    }
+
+    public function testLaPaginationConserveLeBudgetMaximum(): void
+    {
+        $client = static::createClient();
+        ProductFactory::createMany(13, ['priceInCents' => 5000]);
+
+        $crawler = $client->request('GET', '/produits?prixMax=100');
+
+        self::assertResponseIsSuccessful();
+        $liens = $crawler->filter('nav.pagination a[rel="next"]');
+        self::assertCount(1, $liens, 'La page suivante doit être proposée.');
+        self::assertStringContainsString('prixMax=100', (string) $liens->attr('href'), 'Le budget doit être conservé dans les liens de pagination.');
+    }
+
+    public function testCarteProduitEnRuptureAfficheLeBadgeEtUnBoutonDesactive(): void
+    {
+        $client = static::createClient();
+        ProductFactory::createOne(['name' => 'Cymbale epuisee', 'stock' => 0]);
+
+        $crawler = $client->request('GET', '/produits');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.product-card', 'Rupture de stock');
+        self::assertCount(1, $crawler->filter('.product-card button[disabled]'), 'Le bouton d\'une carte en rupture doit être désactivé.');
+        self::assertStringNotContainsString('addToCart', (string) $client->getResponse()->getContent(), 'Aucun appel JavaScript factice ne doit subsister.');
+    }
+
+    public function testAccueilAfficheLeNombreReelDeProduitsActifsParCategorie(): void
+    {
+        $client = static::createClient();
+        $cymbales = CategoryFactory::createOne(['name' => 'Cymbales', 'slug' => 'cymbales']);
+        CategoryFactory::createOne(['name' => 'Categorie vide', 'slug' => 'vide']);
+        ProductFactory::createMany(3, ['category' => $cymbales]);
+        ProductFactory::createOne(['category' => $cymbales, 'isActive' => false]);
+
+        $crawler = $client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        $cartes = $crawler->filter('#categories a[href*="categorie=cymbales"]');
+        self::assertCount(1, $cartes, 'La catégorie avec produits doit être mise en avant.');
+        self::assertStringContainsString('3 instruments', $cartes->text(), 'Seuls les produits actifs doivent être comptés.');
+        self::assertStringNotContainsString('Categorie vide', (string) $client->getResponse()->getContent(), 'Une catégorie sans produit actif ne doit pas être mise en avant.');
+    }
+
+    public function testLeLayoutNeChargePasTailwindDepuisUnCdn(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertStringNotContainsString('cdn.tailwindcss.com', (string) $client->getResponse()->getContent());
+        self::assertSelectorExists('header[data-controller="mobile-menu"]', 'L\'en-tête doit piloter le menu mobile via Stimulus.');
     }
 }

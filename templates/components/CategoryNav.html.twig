@@ -1,7 +1,0 @@
-<nav class="category-nav" aria-label="Catégories">
-    <ul class="category-nav__list">
-        {% for category in this.categories %}
-            <li class="category-nav__item"><a href="{{ path('app_catalog', {categorie: category.slug}) }}">{{ category.name }}</a></li>
-        {% endfor %}
-    </ul>
-</nav>

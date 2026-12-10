@@ -42,6 +42,8 @@ final class CatalogController extends AbstractController
             'current_category' => $currentCategory,
             'categories' => $this->catalog->getCategories(),
             'levels' => ProductLevel::cases(),
+            'budget_steps' => CatalogService::BUDGET_STEPS,
+            'per_page' => CatalogService::PER_PAGE,
             'page' => $filter->page,
             'page_count' => $pageCount,
         ]);

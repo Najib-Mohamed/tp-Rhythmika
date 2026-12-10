@@ -3,9 +3,16 @@
 {% block title %}Page introuvable{% endblock %}
 
 {% block body %}
-    <section class="error-page">
-        <h1>Page introuvable</h1>
-        <p>La page ou le produit demandé n'existe pas (ou plus).</p>
-        <p><a href="{{ path('app_home') }}">Retour à l'accueil</a> · <a href="{{ path('app_catalog') }}">Voir le catalogue</a></p>
+    <section class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section">
+        <div class="max-w-2xl mx-auto flex flex-col items-center text-center gap-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-xl">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-copper-accent" aria-hidden="true"></span>
+            <p class="font-label text-label-sm uppercase tracking-widest text-light-primary">Erreur 404</p>
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance">Page introuvable</h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">La page ou le produit demandé n'existe pas (ou plus).</p>
+            <div class="flex flex-col sm:flex-row gap-gutter-md w-full sm:w-auto">
+                <twig:Button href="{{ path('app_home') }}" variant="primary" icon="arrow_forward" size="lg">Retour à l'accueil</twig:Button>
+                <twig:Button href="{{ path('app_catalog') }}" variant="outline" size="lg">Voir le catalogue</twig:Button>
+            </div>
+        </div>
     </section>
 {% endblock %}

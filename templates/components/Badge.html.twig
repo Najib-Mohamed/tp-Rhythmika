@@ -1,0 +1,13 @@
+{#
+    Pastille du design (niveau, rupture de stock, disponibilité).
+    Props : variant (level | danger | success | counter).
+    Usage : <twig:Badge variant="danger">Rupture de stock</twig:Badge>
+#}
+{% props variant = 'level' %}
+{% set variants = {
+    'level': 'bg-light-inverse-surface text-light-inverse-on-surface',
+    'danger': 'bg-light-error-container text-light-on-error-container',
+    'success': 'bg-success-container text-on-success-container',
+    'counter': 'bg-light-primary text-light-on-primary tabular-nums',
+} %}
+<span {{ attributes.defaults({class: 'inline-flex items-center px-2.5 py-1 rounded-full font-label text-label-sm ' ~ variants[variant]}) }}>{% block content %}{% endblock %}</span>
