@@ -21,9 +21,9 @@
     </div>
 
     <footer class="p-5 pt-0 mt-auto">
-        {# Étape 8 : remplacer par <twig:AddToCartButton> (composant Live). Désactivé tant que le panier n'existe pas. #}
         {% if available %}
-            <twig:Button variant="primary" icon="shopping_bag" :disabled="true" block>Ajouter au panier</twig:Button>
+            {# `relative z-10` : le bouton passe au-dessus du lien étendu de la carte (after:absolute). #}
+            <twig:AddToCartButtonComponent class="relative z-10" productId="{{ product.id }}" />
         {% else %}
             <twig:Button variant="muted" :disabled="true" block>Rupture de stock</twig:Button>
         {% endif %}
