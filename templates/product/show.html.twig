@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+{% block meta_description %}{{ product.description|slice(0, 150) }}{% endblock %}
+
+{% block body %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{{ path('app_home') }}">Accueil</a> /
+        <a href="{{ path('app_catalog') }}">Catalogue</a> /
+        <a href="{{ path('app_catalog', {categorie: product.category.slug}) }}">{{ product.category.name }}</a> /
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <article class="product-detail">
+        <div class="product-detail__media">
+            {{ include('_partials/product_image.html.twig', {image_filter: 'product_large'}) }}
+        </div>
+
+        <div class="product-detail__info">
+            <h1 class="product-detail__title">{{ product.name }}</h1>
+            <dl class="product-detail__meta">
+                {% if product.brand %}<dt>Marque</dt><dd>{{ product.brand }}</dd>{% endif %}
+                <dt>Catégorie</dt><dd><a href="{{ path('app_catalog', {categorie: product.category.slug}) }}">{{ product.category.name }}</a></dd>
+                <dt>Niveau</dt><dd>{{ product.level.label }}</dd>
+            </dl>
+
+            <p class="product-detail__price">{{ product.priceInCents|price }}</p>
+
+            <p class="product-detail__availability product-detail__availability--{{ product.available ? 'in' : 'out' }}">
+                {{ product.available ? 'En stock' : 'Rupture de stock' }}
+            </p>
+
+            {# Emplacement du bouton « Ajouter au panier » (étape 8). #}
+            <button type="button" class="button" disabled>Ajouter au panier</button>
+
+            <div class="product-detail__description">
+                <h2>Description</h2>
+                {{ product.description|nl2br }}
+            </div>
+        </div>
+    </article>
+{% endblock %}

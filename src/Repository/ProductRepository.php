@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Product;
+use App\Enum\ProductLevel;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -16,5 +19,75 @@ class ProductRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Product::class);
+    }
+
+    /**
+     * Produits actifs, filtrables par catégorie et niveau, paginés (plus récents d'abord).
+     *
+     * @return Paginator<Product>
+     */
+    public function findActivePaginated(?string $categorySlug, ?ProductLevel $level, int $page, int $perPage): Paginator
+    {
+        $qb = $this->createActiveQueryBuilder()
+            ->orderBy('p.createdAt', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage);
+
+        if (null !== $categorySlug) {
+            $qb->andWhere('c.slug = :categorySlug')->setParameter('categorySlug', $categorySlug);
+        }
+        if (null !== $level) {
+            $qb->andWhere('p.level = :level')->setParameter('level', $level);
+        }
+
+        return new Paginator($qb, fetchJoinCollection: false);
+    }
+
+    /**
+     * Produits actifs et en stock les plus récents.
+     *
+     * @return list<Product>
+     */
+    public function findLatestAvailable(int $limit): array
+    {
+        return $this->findAvailable(null, $limit);
+    }
+
+    /**
+     * Produits actifs et en stock d'un niveau donné, les plus récents d'abord.
+     *
+     * @return list<Product>
+     */
+    public function findAvailableByLevel(ProductLevel $level, int $limit): array
+    {
+        return $this->findAvailable($level, $limit);
+    }
+
+    /**
+     * @return list<Product>
+     */
+    private function findAvailable(?ProductLevel $level, int $limit): array
+    {
+        $qb = $this->createActiveQueryBuilder()
+            ->andWhere('p.stock > 0')
+            ->orderBy('p.createdAt', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->setMaxResults($limit);
+
+        if (null !== $level) {
+            $qb->andWhere('p.level = :level')->setParameter('level', $level);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    private function createActiveQueryBuilder(): QueryBuilder
+    {
+        return $this->createQueryBuilder('p')
+            ->addSelect('c')
+            ->innerJoin('p.category', 'c')
+            ->where('p.isActive = :active')
+            ->setParameter('active', true);
     }
 }

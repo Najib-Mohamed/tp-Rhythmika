@@ -1,0 +1,7 @@
+{# Variables : product, image_filter (product_thumb par défaut) #}
+{% set image_filter = image_filter|default('product_thumb') %}
+{% if product.imageFilename %}
+    <img class="product-image" src="{{ ('uploads/products/' ~ product.imageFilename)|imagine_filter(image_filter) }}" alt="{{ product.name }}" loading="lazy">
+{% else %}
+    <div class="product-image product-image--placeholder" role="img" aria-label="{{ product.name }} : image non disponible">Pas d'image</div>
+{% endif %}

@@ -1,0 +1,8 @@
+{# Variables : products (itérable) #}
+<div class="product-grid">
+    {% for product in products %}
+        {{ include('_partials/product_card.html.twig') }}
+    {% else %}
+        <p class="product-grid__empty">Aucun produit ne correspond à votre recherche.</p>
+    {% endfor %}
+</div>

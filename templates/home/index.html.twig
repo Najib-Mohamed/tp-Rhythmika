@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+    <section class="hero">
+        <h1>Rhythmika, vos percussions</h1>
+        <p>Pour les passionnés de musique comme pour les débutants.</p>
+        <a class="button" href="{{ path('app_catalog') }}">Voir le catalogue</a>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-categories">
+        <h2 id="home-categories">Catégories</h2>
+        <ul class="category-list">
+            {% for category in categories %}
+                <li class="category-list__item">
+                    <a href="{{ path('app_category_show', {slug: category.slug}) }}">{{ category.name }}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="home-section" aria-labelledby="home-latest">
+        <h2 id="home-latest">Nouveautés</h2>
+        {{ include('_partials/product_grid.html.twig', {products: latest_products}) }}
+    </section>
+
+    <section class="home-section" aria-labelledby="home-beginner">
+        <h2 id="home-beginner">Pour bien débuter</h2>
+        {{ include('_partials/product_grid.html.twig', {products: beginner_products}) }}
+    </section>
+{% endblock %}
