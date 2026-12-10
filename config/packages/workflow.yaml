@@ -1,2 +1,45 @@
 framework:
-    workflows: null
+    workflows:
+        order_process:
+            type: state_machine
+            audit_trail:
+                enabled: '%kernel.debug%'
+            marking_store:
+                type: method
+                property: marking
+            supports:
+                - App\Entity\Order
+            initial_marking: cart
+            places:
+                - cart
+                - pending_payment
+                - paid
+                - shipped
+                - cancelled
+                - refunded
+            transitions:
+                checkout:
+                    from: cart
+                    to: pending_payment
+                    metadata:
+                        title: 'Valider la commande'
+                pay:
+                    from: pending_payment
+                    to: paid
+                    metadata:
+                        title: 'Enregistrer le paiement'
+                ship:
+                    from: paid
+                    to: shipped
+                    metadata:
+                        title: 'Expédier'
+                cancel:
+                    from: [cart, pending_payment]
+                    to: cancelled
+                    metadata:
+                        title: 'Annuler'
+                refund:
+                    from: [paid, shipped]
+                    to: refunded
+                    metadata:
+                        title: 'Rembourser'

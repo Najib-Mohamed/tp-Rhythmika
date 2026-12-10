@@ -21,5 +21,27 @@
                 <dd class="font-body text-body-lg text-light-on-surface">{{ app.user.email }}</dd>
             </div>
         </dl>
+
+        <h2 class="font-title text-title-lg text-light-on-surface mt-gutter-xl mb-gutter-md">Mes commandes</h2>
+        {% if orders is empty %}
+            <p class="font-body text-body-md text-light-on-surface-variant">Vous n'avez pas encore passé de commande.</p>
+        {% else %}
+            <ul class="bg-light-surface-container-lowest border border-light-outline-variant rounded divide-y divide-light-outline-variant">
+                {% for order in orders %}
+                    <li>
+                        <a href="{{ path('app_order_show', {id: order.id}) }}" class="px-4 py-3 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low">
+                            <span>
+                                <span class="block font-title text-title-md text-light-on-surface tabular-nums">#{{ order.reference }}</span>
+                                <span class="block font-body text-body-md text-light-on-surface-variant">{{ order.createdAt|date('d/m/Y') }} · {{ order.itemCount }} article{{ order.itemCount > 1 ? 's' }}</span>
+                            </span>
+                            <span class="flex items-center gap-gutter-md">
+                                <twig:Badge variant="{{ order.status.value in ['cancelled', 'refunded'] ? 'danger' : 'success' }}">{{ order.status.label }}</twig:Badge>
+                                <span class="font-title text-title-md text-light-on-surface tabular-nums">{{ order.totalInCents|price }}</span>
+                            </span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
     </div>
 {% endblock %}

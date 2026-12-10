@@ -60,10 +60,12 @@
                         <span class="font-body text-body-md text-success">Offerte</span>
                     </div>
                 </div>
-                {# Étape 9 (commande) pas encore disponible : invité -> connexion ; connecté -> bouton désactivé. #}
+                {# Connecté : création de la commande (POST protégé par CSRF) ; invité : connexion. #}
                 {% if is_granted('IS_AUTHENTICATED') %}
-                    <twig:Button variant="primary" icon="arrow_forward" :disabled="true" block>Commander</twig:Button>
-                    <p class="font-body text-body-md text-light-on-surface-variant text-center">La commande sera disponible prochainement.</p>
+                    <form method="post" action="{{ path('app_checkout') }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('checkout') }}">
+                        <twig:Button type="submit" variant="primary" icon="arrow_forward" block>Commander</twig:Button>
+                    </form>
                 {% else %}
                     <twig:Button href="{{ path('app_login') }}" variant="primary" icon="arrow_forward" block>Commander</twig:Button>
                     <p class="font-body text-body-md text-light-on-surface-variant text-center">Connectez-vous pour finaliser votre commande. Votre panier est conservé.</p>
