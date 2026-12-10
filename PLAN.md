@@ -49,26 +49,26 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `dev-symfony` (Sonnet)
 
-- [ ] `vich/uploader-bundle`, `liip/imagine-bundle`
-- [ ] `easycorp/easyadmin-bundle` (v5)
-- [ ] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo`
-- [ ] `symfony/workflow`
-- [ ] En `--dev` : `doctrine/doctrine-fixtures-bundle`, `zenstruck/foundry`
-- [ ] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`).
+- [x] `vich/uploader-bundle` 3.0, `liip/imagine-bundle` 2.19 (config manuelle : mapping `products`, filtre `product_thumb`, driver `gd`) (2026-12-04).
+- [x] `easycorp/easyadmin-bundle` (v5.10.4) (2026-12-04).
+- [x] `symfony/ux-twig-component`, `symfony/ux-live-component`, `symfony/ux-turbo` (3.8) (2026-12-04).
+- [x] `symfony/workflow` 7.4 (aucun workflow configuré, prévu à l'étape 9) (2026-12-04).
+- [x] En `--dev` : `doctrine/doctrine-fixtures-bundle` 4.3, `zenstruck/foundry` 2.17 (2026-12-04).
+- [x] Lints : `lint:container`, `lint:twig`, `lint:yaml` (via `verificateur`) : OK (2026-12-04).
 
 ## Étape 4 — Modèle de données
 
 **Agents :** `architecte` (Opus) → `dev-symfony` → `migrations` → `verificateur`
 
-- [ ] Faire concevoir le schéma par `architecte` (et le documenter dans `docs/architecture/database-schema.md`).
-- [ ] Entités prévues : `User`, `Product` (et éventuellement une catégorie / un type d'instrument, à décider), `Order`, `OrderItem`.
-- [ ] Règles à respecter (CLAUDE.md §4.1) :
+- [x] Faire concevoir le schéma par `architecte` (et le documenter dans `docs/architecture/database-schema.md`).
+- [x] Entités prévues : `User`, `Product` + `Category` (type d'instrument, ADR 0001), `Order`, `OrderItem`.
+- [x] Règles à respecter (CLAUDE.md §4.1) :
   - UUIDv7 pour `Product`, `Order`, `User` ;
   - montants en **centimes (`int`)**, jamais de `float` ;
   - `imageFilename` en `VARCHAR(255)`, jamais de BLOB ;
   - `OrderItem` = snapshot immuable (`productName`, `productImage`, `unitPriceInCents`).
-- [ ] Enum `App\Enum\OrderStatus` (BackedEnum).
-- [ ] Migrations uniquement (`make:migration` + `doctrine:migrations:migrate`), jamais de `schema:update --force`.
+- [x] Enum `App\Enum\OrderStatus` (BackedEnum).
+- [x] Migrations uniquement (`make:migration` + `doctrine:migrations:migrate`), jamais de `schema:update --force`.
 
 ## Étape 5 — Données de démo
 
