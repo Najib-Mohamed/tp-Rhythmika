@@ -37,3 +37,12 @@ Action :
     workflow,
     fixtures,
     foundry.
+
+## étape 4
+<!-- branche model-donnees -->
+    action :
+        5 entités :
+        - User, Category (type d'instrument) et Product, avec le niveau et le slug que tu as validés ;
+        - Order ;
+        - OrderItem, une copie figée du produit au moment de l'achat.
+        - Enums : OrderStatus (statut de commande) et ProductLevel (Débutant, Intermédiaire, Confirmé). Il y a aussi les repositories, un trait pour les dates de création et de modification, et une exception levée quand le stock est insuffisant.
