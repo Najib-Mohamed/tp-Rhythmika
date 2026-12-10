@@ -5,6 +5,14 @@ framework:
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 
+    # Limite le nombre d'inscriptions par IP (anti-création massive de comptes).
+    rate_limiter:
+        registration:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'
+            lock_factory: lock.factory
+
     #esi: true
     #fragments: true
 

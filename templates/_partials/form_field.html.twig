@@ -1,0 +1,12 @@
+{#
+    Champ de formulaire Symfony au style du design (étiquette + saisie + erreurs).
+    Paramètres : field (FormView).
+#}
+{% set input_class = 'min-h-11 px-3 py-2 rounded border bg-light-surface text-light-on-surface focus:border-light-primary focus:ring-light-primary ' ~ (field.vars.errors|length ? 'border-light-error' : 'border-light-outline') %}
+<div class="flex flex-col gap-gutter-xs">
+    <label for="{{ field.vars.id }}" class="font-label text-label-lg text-light-on-surface">{{ field.vars.label }}</label>
+    {{ form_widget(field, {attr: {class: input_class, required: 'required', 'aria-invalid': field.vars.errors|length ? 'true' : 'false'}}) }}
+    {% for error in field.vars.errors %}
+        <p class="font-body text-body-md text-light-error" role="alert">{{ error.message }}</p>
+    {% endfor %}
+</div>

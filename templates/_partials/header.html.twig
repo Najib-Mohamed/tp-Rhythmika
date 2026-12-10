@@ -1,11 +1,15 @@
 {#
     En-tête réutilisable (desktop + mobile avec menu hamburger repliable, contrôleur Stimulus `mobile-menu`).
-    Étapes 7 et 8 : renseigner `links.login`, `links.register`, `links.cart` avec path(...) et fournir `cart_count`.
+    Connexion / inscription / compte / déconnexion : étape 7 (authentification).
+    Étape 8 : renseigner `links.cart` avec path(...) et fournir `cart_count`.
 #}
 {% set route = app.current_route|default('') %}
-{% set links = {login: null, register: null, cart: null} %}
+{% set links = {login: path('app_login'), register: path('app_register'), account: path('app_account'), cart: null} %}
 {% set cart_count = cart_count|default(0) %}
 {% set home_active = route == 'app_home' %}
+{% set login_active = route == 'app_login' %}
+{% set register_active = route == 'app_register' %}
+{% set account_active = route == 'app_account' %}
 {% set shop_active = route in ['app_catalog', 'app_product_show', 'app_category_show'] %}
 {% set cart_label = cart_count > 0 ? 'Panier, ' ~ cart_count ~ (cart_count > 1 ? ' articles' : ' article') : 'Panier' %}
 {% set link_base = 'font-label text-label-lg py-1 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded ' %}
@@ -30,8 +34,16 @@
         </nav>
 
         <div class="flex items-center gap-gutter-md">
-            <twig:HeaderLink :href="links.login" class="font-label text-label-lg text-light-inverse-on-surface hover:text-dark-primary transition-colors duration-state-change px-gutter-sm py-2">Connexion</twig:HeaderLink>
-            <twig:HeaderLink :href="links.register" class="font-label text-label-lg text-light-inverse-on-surface border border-dark-outline-variant hover:border-dark-primary rounded px-gutter-md py-2 transition-colors duration-state-change">Inscription</twig:HeaderLink>
+            {% if is_granted('IS_AUTHENTICATED') %}
+                <a href="{{ links.account }}" class="font-label text-label-lg {{ account_active ? 'text-dark-primary' : 'text-light-inverse-on-surface hover:text-dark-primary' }} transition-colors duration-state-change px-gutter-sm py-2"{% if account_active %} aria-current="page"{% endif %}>{{ app.user.firstName|default('Mon compte') }}</a>
+                <form action="{{ path('app_logout') }}" method="post" class="inline">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                    <button type="submit" class="font-label text-label-lg text-light-inverse-on-surface border border-dark-outline-variant hover:border-dark-primary rounded px-gutter-md py-2 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">Déconnexion</button>
+                </form>
+            {% else %}
+                <a href="{{ links.login }}" class="font-label text-label-lg {{ login_active ? 'text-dark-primary' : 'text-light-inverse-on-surface hover:text-dark-primary' }} transition-colors duration-state-change px-gutter-sm py-2"{% if login_active %} aria-current="page"{% endif %}>Connexion</a>
+                <a href="{{ links.register }}" class="font-label text-label-lg border rounded px-gutter-md py-2 transition-colors duration-state-change {{ register_active ? 'text-dark-primary border-dark-primary' : 'text-light-inverse-on-surface border-dark-outline-variant hover:border-dark-primary' }}"{% if register_active %} aria-current="page"{% endif %}>Inscription</a>
+            {% endif %}
             <twig:HeaderLink :href="links.cart" :aria-label="cart_label" class="inline-flex items-center gap-gutter-sm min-h-11 px-gutter-md py-2 rounded bg-dark-surface-container hover:bg-dark-surface-container-high text-light-inverse-on-surface transition-colors duration-state-change">
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
                 <span class="font-label text-label-lg">Panier</span>
@@ -69,8 +81,16 @@
             <a href="{{ path('app_catalog') }}" class="font-title text-title-md py-2 {{ shop_active ? 'text-dark-primary' : 'text-light-inverse-on-surface' }}"{% if shop_active %} aria-current="page"{% endif %}>Boutique</a>
             <a href="{{ path('app_home') }}#categories" data-action="mobile-menu#close" class="font-title text-title-md text-light-inverse-on-surface py-2">Catégories</a>
             <div class="pt-gutter-sm border-t border-dark-outline-variant flex flex-col gap-gutter-sm">
-                <twig:HeaderLink :href="links.login" class="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded border border-dark-outline-variant text-light-inverse-on-surface font-label text-label-lg">Connexion</twig:HeaderLink>
-                <twig:HeaderLink :href="links.register" class="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Inscription</twig:HeaderLink>
+                {% if is_granted('IS_AUTHENTICATED') %}
+                    <a href="{{ links.account }}" class="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded border border-dark-outline-variant text-light-inverse-on-surface font-label text-label-lg">Mon compte ({{ app.user.firstName|default('') }})</a>
+                    <form action="{{ path('app_logout') }}" method="post" class="flex flex-col">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" data-controller="csrf-protection">
+                        <button type="submit" class="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Déconnexion</button>
+                    </form>
+                {% else %}
+                    <a href="{{ links.login }}" class="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded border border-dark-outline-variant text-light-inverse-on-surface font-label text-label-lg">Connexion</a>
+                    <a href="{{ links.register }}" class="inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Inscription</a>
+                {% endif %}
             </div>
         </div>
     </nav>

@@ -16,6 +16,12 @@
             <a href="{{ path('app_home') }}" class="font-body text-body-md text-light-inverse-on-surface hover:text-dark-primary">Accueil</a>
             <a href="{{ path('app_catalog') }}" class="font-body text-body-md text-light-inverse-on-surface hover:text-dark-primary">Boutique</a>
             <a href="{{ path('app_catalog', {niveau: 'beginner'}) }}" class="font-body text-body-md text-light-inverse-on-surface hover:text-dark-primary">Spécial débutants</a>
+            {% if is_granted('IS_AUTHENTICATED') %}
+                <a href="{{ path('app_account') }}" class="font-body text-body-md text-light-inverse-on-surface hover:text-dark-primary">Mon compte</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="font-body text-body-md text-light-inverse-on-surface hover:text-dark-primary">Connexion</a>
+                <a href="{{ path('app_register') }}" class="font-body text-body-md text-light-inverse-on-surface hover:text-dark-primary">Inscription</a>
+            {% endif %}
         </nav>
 
         <div class="lg:col-span-3 flex flex-col gap-gutter-sm">

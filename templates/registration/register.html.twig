@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un compte{% endblock %}
+
+{% block body %}
+    <div class="flex items-center justify-center px-gutter-md py-section">
+        <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded p-8 flex flex-col gap-gutter-lg">
+            <div>
+                <p class="font-label text-label-sm uppercase tracking-wider text-light-primary mb-gutter-xs">Espace client</p>
+                <h1 class="font-headline text-headline-lg text-light-on-surface">Créer un compte</h1>
+            </div>
+
+            {{ form_start(form, {attr: {class: 'flex flex-col gap-gutter-md', novalidate: false}}) }}
+                {% for error in form.vars.errors %}
+                    <p class="font-body text-body-md px-4 py-3 rounded border bg-light-error-container text-light-on-error-container border-light-error" role="alert">{{ error.message }}</p>
+                {% endfor %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                    {{ include('_partials/form_field.html.twig', {field: form.firstName}) }}
+                    {{ include('_partials/form_field.html.twig', {field: form.lastName}) }}
+                </div>
+                {{ include('_partials/form_field.html.twig', {field: form.email}) }}
+                {{ include('_partials/form_field.html.twig', {field: form.plainPassword.first}) }}
+                {{ include('_partials/form_field.html.twig', {field: form.plainPassword.second}) }}
+
+                {# Erreur « mots de passe différents » portée par le champ répété. #}
+                {% for error in form.plainPassword.vars.errors %}
+                    <p class="font-body text-body-md text-light-error" role="alert">{{ error.message }}</p>
+                {% endfor %}
+
+                {{ form_rest(form) }}
+
+                <twig:Button type="submit" block size="lg" class="mt-gutter-sm">Créer mon compte</twig:Button>
+            {{ form_end(form, {render_rest: false}) }}
+
+            <p class="font-body text-body-md text-light-on-surface-variant text-center border-t border-light-outline-variant pt-gutter-md">
+                Déjà inscrit ? <a href="{{ path('app_login') }}" class="text-light-primary font-semibold hover:underline">Se connecter</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}
