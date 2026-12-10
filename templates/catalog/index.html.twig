@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ current_category ? current_category.name : 'Catalogue' }}{% endblock %}
+
+{% block body %}
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a href="{{ path('app_home') }}">Accueil</a> /
+        <a href="{{ path('app_catalog') }}">Catalogue</a>
+        {% if current_category %} / <span>{{ current_category.name }}</span>{% endif %}
+    </nav>
+
+    <h1>{{ current_category ? current_category.name : 'Catalogue' }}</h1>
+
+    <form class="catalog-filters" method="get" action="{{ path('app_catalog') }}">
+        <label>Catégorie
+            <select name="categorie">
+                <option value="">Toutes</option>
+                {% for category in categories %}
+                    <option value="{{ category.slug }}"{{ filter.categorie == category.slug ? ' selected' }}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Niveau
+            <select name="niveau">
+                <option value="">Tous</option>
+                {% for level in levels %}
+                    <option value="{{ level.value }}"{{ filter.niveau == level ? ' selected' }}>{{ level.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit" class="button">Filtrer</button>
+        <a href="{{ path('app_catalog') }}">Réinitialiser</a>
+    </form>
+
+    <p class="catalog-count">{{ total }} produit{{ total > 1 ? 's' }}</p>
+
+    {{ include('_partials/product_grid.html.twig') }}
+
+    {{ include('_partials/pagination.html.twig', {
+        route: 'app_catalog',
+        params: {categorie: filter.categorie, niveau: filter.niveau ? filter.niveau.value : null},
+        page: page,
+        page_count: page_count,
+    }) }}
+{% endblock %}

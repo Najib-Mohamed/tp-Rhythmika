@@ -1,0 +1,9 @@
+<article class="product-card">
+    <a class="product-card__link" href="{{ path('app_product_show', {id: product.id}) }}">
+        {{ include('_partials/product_image.html.twig') }}
+        <h3 class="product-card__title">{{ product.name }}</h3>
+    </a>
+    <p class="product-card__meta">{{ product.category.name }} · {{ product.level.label }}</p>
+    <p class="product-card__price">{{ product.priceInCents|price }}</p>
+    {% if not product.available %}<p class="product-card__badge">Rupture de stock</p>{% endif %}
+</article>

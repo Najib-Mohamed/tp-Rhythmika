@@ -1,0 +1,20 @@
+<header class="site-header">
+    <div class="site-header__inner">
+        <a class="site-header__brand" href="{{ path('app_home') }}">Rhythmika</a>
+
+        <nav class="site-nav" aria-label="Navigation principale">
+            <ul class="site-nav__list">
+                <li><a href="{{ path('app_home') }}">Accueil</a></li>
+                <li><a href="{{ path('app_catalog') }}">Catalogue</a></li>
+            </ul>
+        </nav>
+
+        <div class="site-header__actions">
+            {# Emplacements : liens activés aux étapes 7 (compte) et 8 (panier). #}
+            <span class="site-header__account" aria-disabled="true">Compte</span>
+            <span class="site-header__cart" aria-disabled="true">Panier</span>
+        </div>
+    </div>
+
+    <twig:CategoryNav />
+</header>
