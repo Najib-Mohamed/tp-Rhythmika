@@ -3,7 +3,7 @@
 Boutique factice d'instruments de **percussions** (public : passionnés de musique et débutants).
 SGBD : MariaDB 11.4 (`serverVersion=11.4.0-MariaDB`, `utf8mb4`), Doctrine ORM 3.x, DBAL 4.
 
-Décision de référence : [ADR 0001 — Modèle de données](decisions/0001-modele-de-donnees.md).
+Décisions de référence : [ADR 0001 — Modèle de données](decisions/0001-modele-de-donnees.md), [ADR 0002 — Commande et workflow `order_process`](decisions/0002-commande-et-workflow.md).
 
 ---
 
@@ -11,7 +11,7 @@ Décision de référence : [ADR 0001 — Modèle de données](decisions/0001-mod
 
 | Règle | Application |
 |---|---|
-| Identifiants | **UUIDv7** (`Symfony\Component\Uid\UuidV7`) pour **toutes** les entités : `User`, `Category`, `Product`, `Order`, `OrderItem`. Type Doctrine `uuid` (`UuidType::NAME`), généré dans le constructeur (`new UuidV7()`), donc connu avant le `persist()`. Sur MariaDB, DBAL 4 n'a pas de type GUID natif : la colonne est un **`BINARY(16)`**. |
+| Identifiants | **UUIDv7** (`Symfony\Component\Uid\UuidV7`) pour **toutes** les entités métier : `User`, `Category`, `Product`, `Order`, `OrderItem` (seule dérogation : la table technique `order_reference_counter`, clé = année, ADR 0002). Type Doctrine `uuid` (`UuidType::NAME`), généré dans le constructeur (`new UuidV7()`), donc connu avant le `persist()`. Sur MariaDB, DBAL 4 n'a pas de type GUID natif : la colonne est un **`BINARY(16)`**. |
 | Montants | **Centimes en `int`** (`1999` = 19,99 €). `float` et `decimal` interdits. Colonnes `INT UNSIGNED`. Monnaie unique : euro (pas de colonne devise). |
 | Images | Seul le nom de fichier est stocké : `imageFilename` `VARCHAR(255)` nullable. Jamais de BLOB. Fichiers dans `public/uploads/products/` (mapping Vich `products`). |
 | Snapshot | `OrderItem` copie `productName`, `productImage`, `unitPriceInCents` au moment de l'achat. Aucun setter, entité `readOnly`. Le lien vers `Product` est facultatif (`ON DELETE SET NULL`). |
@@ -39,7 +39,35 @@ BackedEnum `string` :
 | `Cancelled` | `cancelled` | Annulée (abandon de paiement, annulation) |
 | `Refunded` | `refunded` | Remboursée |
 
-Méthode `label(): string` (libellé français pour Twig et EasyAdmin). Les transitions sont définies à l'étape 9 dans `config/packages/workflow.yaml`.
+Méthode `label(): string` (libellé français pour Twig et EasyAdmin).
+
+### Workflow `order_process` (ADR 0002)
+
+`state_machine`, `marking_store: { type: method, property: marking }`, `initial_marking: cart`, configuré dans `config/packages/workflow.yaml`.
+
+| Transition | De | Vers |
+|---|---|---|
+| `checkout` | `cart` | `pending_payment` |
+| `pay` | `pending_payment` | `paid` |
+| `ship` | `paid` | `shipped` |
+| `cancel` | `cart`, `pending_payment` | `cancelled` |
+| `refund` | `paid`, `shipped` | `refunded` |
+
+```mermaid
+stateDiagram-v2
+    [*] --> cart
+    cart --> pending_payment : checkout
+    pending_payment --> paid : pay
+    paid --> shipped : ship
+    cart --> cancelled : cancel
+    pending_payment --> cancelled : cancel
+    paid --> refunded : refund
+    shipped --> refunded : refund
+    cancelled --> [*]
+    refunded --> [*]
+```
+
+Gardes (`workflow.order_process.guard.*`) : `checkout` exige au moins une ligne, un total > 0 et une référence ; `pay` (étape 10) exige un stock suffisant pour chaque ligne, vérifié sous verrou pessimiste.
 
 ---
 
@@ -101,13 +129,14 @@ Index : `idx_product_category` (`category_id`), `idx_product_active_created` (`i
 | `id` | `uuid` | `BINARY(16)` PK | UUIDv7 |
 | `customer` | ManyToOne `User` | `customer_id BINARY(16)` FK | non nul, `ON DELETE RESTRICT` |
 | `status` | `string(20)` + `enumType: OrderStatus` | `VARCHAR(20)` | non nul, défaut `cart` |
+| `reference` | `string(20)` | `VARCHAR(20)` | nullable, **unique** ; `RHY-AAAA-NNNNNN`, attribuée au checkout (ADR 0002), immuable ensuite |
 | `totalInCents` | `integer` unsigned | `INT UNSIGNED` | somme des lignes, calculée à la création |
 | `paymentReference` | `string(255)` | `VARCHAR(255)` | nullable (identifiant de la passerelle, utile pour Stripe) |
 | `paidAt` | `datetime_immutable` | `DATETIME` | nullable |
 | `createdAt` / `updatedAt` | `datetime_immutable` | `DATETIME` | non nuls |
 | `items` | OneToMany `OrderItem` | — | `cascade: ['persist']` |
 
-Index : `idx_orders_customer` (`customer_id`), `idx_orders_status` (`status`), `idx_orders_created` (`created_at`), `idx_orders_payment_ref` (`payment_reference`).
+Index : index de clé étrangère sur `customer_id`, `idx_order_status` (`status`), `idx_order_created_at` (`created_at`), `idx_order_payment_reference` (`payment_reference`), unique `uniq_order_reference` (`reference`).
 
 ### 3.5 `OrderItem` — table `order_item` (snapshot immuable)
 
@@ -122,6 +151,17 @@ Index : `idx_orders_customer` (`customer_id`), `idx_orders_status` (`status`), `
 | `quantity` | `integer` unsigned | `INT UNSIGNED` | ≥ 1 |
 
 Contrainte unique : `uniq_order_item_order_product` (`order_id`, `product_id`) — un produit n'apparaît qu'une fois par commande. Le total de ligne (`unitPriceInCents × quantity`) est calculé, pas stocké.
+
+### 3.6 `OrderReferenceCounter` — table `order_reference_counter` (technique)
+
+Compteur annuel des références de commande. Écrit uniquement en SQL (DBAL) par `App\Service\OrderReferenceGenerator`, dans la transaction du checkout ; mappé en entité seulement pour que les migrations le connaissent.
+
+| Champ | Type Doctrine | SQL | Contraintes |
+|---|---|---|---|
+| `year` | `smallint` unsigned | `SMALLINT UNSIGNED` PK | année de la commande |
+| `lastValue` | `integer` unsigned | `INT UNSIGNED` | dernier numéro attribué |
+
+Incrément atomique : `INSERT … ON DUPLICATE KEY UPDATE last_value = last_value + 1` puis lecture de `last_value` ; la ligne reste verrouillée jusqu'au commit (pas de course, pas de trou en cas de rollback).
 
 ---
 
@@ -184,6 +224,7 @@ erDiagram
         binary16 id PK "UUIDv7"
         binary16 customer_id FK
         varchar20 status "OrderStatus"
+        varchar20 reference UK "nullable, RHY-AAAA-NNNNNN"
         int total_in_cents "centimes, unsigned"
         varchar255 payment_reference "nullable"
         datetime paid_at "nullable"
@@ -206,14 +247,15 @@ erDiagram
 ## 6. Invariants métier portés par les entités
 
 - `Product::decrementStock(int $quantity)` lève `App\Exception\InsufficientStockException` si le stock est insuffisant ; le stock ne devient jamais négatif. Appelée uniquement par l'`EventSubscriber` de `workflow.order_process.completed.pay` (étape 10).
+- `Order::assignReference(string $reference)` n'est autorisée qu'une fois, à l'état `cart`, au format `RHY-AAAA-NNNNNN`.
 - `Order::addItem(Product $product, int $quantity)` n'est autorisée qu'à l'état `cart` ; elle crée le snapshot `OrderItem` et recalcule `totalInCents`. Une fois la commande sortie de `cart`, ses lignes et son total sont figés.
 - Le statut d'une `Order` ne change que par le workflow `order_process` (marking store sur `getMarking()` / `setMarking()`, réservés au composant Workflow).
 - `OrderItem` n'a aucun setter et est déclaré `readOnly` : Doctrine ignore toute modification après insertion.
 
 ## 7. Points non tranchés (à reprendre aux étapes indiquées)
 
-- Adresse de livraison / facturation sur `Order` (snapshot) : étape 9.
-- Référence lisible de commande (ex. `RHY-2026-000123`) : étape 9.
-- Concurrence sur le stock (verrou pessimiste dans le subscriber ou `#[ORM\Version]` sur `Product`) : étape 10.
+- Adresse de livraison / facturation : **reportée** (absente de la maquette et du cahier des charges) ; si retenue, `#[ORM\Embedded]` snapshot sur `Order` (ADR 0002 §5).
+- Référence lisible : **tranchée** (ADR 0002 §4).
+- Concurrence sur le stock : **tranchée** — aucun verrou au checkout, verrou pessimiste `PESSIMISTIC_WRITE` sur les produits dans la transaction de paiement (étape 10, ADR 0002 §3).
 - Vérification de l'email à l'inscription (`isVerified`) et anonymisation RGPD des comptes : étape 7 / plus tard.
 - Traduction des noms et descriptions (anglais, néerlandais, arabe à confirmer) : hors schéma actuel, à concevoir avant l'étape de traduction.

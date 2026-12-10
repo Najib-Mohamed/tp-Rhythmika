@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande {{ order.reference }}{% endblock %}
+
+{# Mise en page de la maquette design/rhythmika_r_capitulatif_commande.html. Lignes lues uniquement dans le snapshot. #}
+{% block body %}
+    <div class="max-w-4xl w-full mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl">
+        <div class="mb-gutter-xl">
+            <p class="font-label text-label-sm uppercase tracking-wider text-light-primary mb-gutter-xs">Étape 1 sur 2</p>
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Récapitulatif de commande</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Commande #{{ order.reference }}</p>
+        </div>
+
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded overflow-hidden">
+            <div class="p-6 border-b border-light-outline-variant">
+                <h2 class="font-title text-title-lg text-light-on-surface mb-gutter-md">Articles commandés</h2>
+                <div class="divide-y divide-light-outline-variant">
+                    {% for item in order.items %}
+                        <div class="py-4 flex items-center justify-between gap-gutter-md">
+                            <div class="flex items-center gap-gutter-md">
+                                <div class="w-16 h-14 rounded overflow-hidden shrink-0 bg-light-surface-container-low">
+                                    {{ include('_partials/product_image.html.twig', {filename: item.productImage, alt: item.productName, image_filter: 'product_thumb'}) }}
+                                </div>
+                                <div>
+                                    <p class="font-title text-title-md text-light-on-surface">{{ item.productName }}</p>
+                                    <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">Quantité : {{ item.quantity }} · {{ item.unitPriceInCents|price }}</p>
+                                </div>
+                            </div>
+                            <p class="font-title text-title-md text-light-on-surface tabular-nums">{{ item.lineTotalInCents|price }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="p-6 bg-light-surface-container-low flex flex-col gap-gutter-md">
+                <div class="flex justify-between">
+                    <span class="font-body text-body-md text-light-on-surface-variant">Livraison protégée (24h)</span>
+                    <span class="font-body text-body-md text-success">Offerte</span>
+                </div>
+                <div class="flex justify-between items-baseline border-t border-light-outline-variant pt-gutter-md">
+                    <span class="font-headline text-headline-md text-light-on-surface">Total à payer</span>
+                    <span class="font-headline text-headline-md text-light-on-surface tabular-nums">{{ order.totalInCents|price }}</span>
+                </div>
+                {% if order.status.value == 'pending_payment' %}
+                    <div class="pt-gutter-sm flex flex-col sm:flex-row justify-between gap-gutter-md">
+                        <twig:Button href="{{ path('app_cart') }}" variant="outline" size="lg">Modifier le panier</twig:Button>
+                        <twig:Button variant="primary" icon="lock" size="lg" :disabled="true">Payer</twig:Button>
+                    </div>
+                    <p class="font-body text-body-md text-light-on-surface-variant text-right">Le paiement sera disponible prochainement.</p>
+                {% else %}
+                    <div class="pt-gutter-sm">
+                        <twig:Badge variant="{{ order.status.value in ['cancelled', 'refunded'] ? 'danger' : 'success' }}">{{ order.status.label }}</twig:Badge>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

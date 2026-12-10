@@ -21,6 +21,7 @@ use Symfony\Component\Uid\UuidV7;
 #[ORM\Index(name: 'idx_order_status', columns: ['status'])]
 #[ORM\Index(name: 'idx_order_created_at', columns: ['created_at'])]
 #[ORM\Index(name: 'idx_order_payment_reference', columns: ['payment_reference'])]
+#[ORM\UniqueConstraint(name: 'uniq_order_reference', columns: ['reference'])]
 class Order
 {
     use TimestampableTrait;
@@ -32,6 +33,9 @@ class Order
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
     private User $customer;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $reference = null;
 
     #[ORM\Column(length: 20, enumType: OrderStatus::class)]
     private OrderStatus $status = OrderStatus::Cart;
@@ -65,6 +69,42 @@ class Order
     public function getCustomer(): User
     {
         return $this->customer;
+    }
+
+    public function getReference(): ?string
+    {
+        return $this->reference;
+    }
+
+    /**
+     * Attribue la référence lisible (RHY-AAAA-NNNNNN) : une seule fois, tant que la commande est au statut « panier ».
+     */
+    public function assignReference(string $reference): void
+    {
+        if (OrderStatus::Cart !== $this->status) {
+            throw new \LogicException('La référence ne peut être attribuée que sur une commande au statut « panier ».');
+        }
+        if (null !== $this->reference) {
+            throw new \LogicException('Cette commande possède déjà une référence.');
+        }
+        if (1 !== preg_match('/^RHY-\d{4}-\d{6,}$/', $reference)) {
+            throw new \LogicException(\sprintf('Format de référence invalide : « %s ».', $reference));
+        }
+
+        $this->reference = $reference;
+    }
+
+    /**
+     * Nombre total d'articles (somme des quantités des lignes).
+     */
+    public function getItemCount(): int
+    {
+        $count = 0;
+        foreach ($this->items as $item) {
+            $count += $item->getQuantity();
+        }
+
+        return $count;
     }
 
     public function getStatus(): OrderStatus

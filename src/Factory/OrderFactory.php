@@ -29,6 +29,8 @@ final class OrderFactory extends PersistentObjectFactory
             'customer' => UserFactory::new(),
             // Liste de [Product, quantité]
             'lines' => [],
+            // Référence lisible (RHY-AAAA-NNNNNN) ou null ; à générer via OrderReferenceGenerator pour garder le compteur cohérent.
+            'reference' => null,
         ];
     }
 
@@ -36,6 +38,9 @@ final class OrderFactory extends PersistentObjectFactory
     {
         return $this->instantiateWith(static function (array $attributes): Order {
             $order = new Order($attributes['customer']);
+            if (null !== $attributes['reference']) {
+                $order->assignReference((string) $attributes['reference']);
+            }
             foreach ($attributes['lines'] as [$product, $quantity]) {
                 $order->addItem($product, $quantity);
             }
