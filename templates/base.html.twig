@@ -29,6 +29,8 @@
             {% block footer %}{{ include('_partials/footer.html.twig') }}{% endblock %}
         </div>
 
+        {{ include('_partials/cart_toast.html.twig') }}
+
         {% block flashes %}{{ include('_partials/flashes.html.twig') }}{% endblock %}
     </body>
 </html>

@@ -7,9 +7,11 @@ namespace App\Repository;
 use App\Entity\Product;
 use App\Enum\ProductLevel;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<Product>
@@ -66,6 +68,29 @@ class ProductRepository extends ServiceEntityRepository
     public function findAvailableByLevel(ProductLevel $level, int $limit): array
     {
         return $this->findAvailable($level, $limit);
+    }
+
+    /**
+     * Produits actifs correspondant aux UUID donnés (RFC 4122), en une seule requête.
+     * Les identifiants inconnus ou inactifs sont simplement absents du résultat.
+     *
+     * @param list<string> $uuids
+     *
+     * @return list<Product>
+     */
+    public function findActiveByUuids(array $uuids): array
+    {
+        if ([] === $uuids) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('p')
+            ->where('p.isActive = :active')
+            ->andWhere('p.id IN (:ids)')
+            ->setParameter('active', true)
+            ->setParameter('ids', array_map(static fn (string $uuid): string => Uuid::fromString($uuid)->toBinary(), $uuids), ArrayParameterType::BINARY)
+            ->getQuery()
+            ->getResult();
     }
 
     /**

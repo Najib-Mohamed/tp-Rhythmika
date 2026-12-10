@@ -1,0 +1,74 @@
+{#
+    Contenu de la page panier (Live Component) : lignes, quantités, suppression, sous-total.
+    Mise en page de la maquette design/rhythmika_panier_panier.html.
+#}
+{% set lines = this.lines %}
+<div {{ attributes }}>
+    {% if lines is empty %}
+        <div class="flex flex-col items-center text-center gap-gutter-md border border-light-outline-variant rounded bg-light-surface-container-lowest px-6 py-section">
+            <span class="material-symbols-outlined text-headline-lg text-light-on-surface-variant" aria-hidden="true">shopping_bag</span>
+            <h2 class="font-headline text-headline-md text-light-on-surface">Votre panier est vide</h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant">Découvrez nos percussions et ajoutez vos coups de coeur.</p>
+            <twig:Button href="{{ path('app_catalog') }}" variant="primary" icon="arrow_forward">Voir la boutique</twig:Button>
+        </div>
+    {% else %}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            {# LISTE DES ARTICLES #}
+            <div class="lg:col-span-8 flex flex-col divide-y divide-light-outline-variant border border-light-outline-variant rounded bg-light-surface-container-lowest">
+                {% for line in lines %}
+                    {% set product = line.product %}
+                    <div class="cart-row p-5 flex flex-col sm:flex-row sm:items-center gap-gutter-md" data-product-id="{{ product.id }}">
+                        <a href="{{ path('app_product_show', {id: product.id}) }}" class="w-24 h-20 rounded overflow-hidden shrink-0 bg-light-surface-container-low" tabindex="-1" aria-hidden="true">
+                            {{ include('_partials/product_image.html.twig', {filename: product.imageFilename, alt: product.name, image_filter: 'product_thumb'}) }}
+                        </a>
+                        <div class="flex-1 min-w-0">
+                            {% if product.brand %}<p class="font-label text-label-sm uppercase text-light-on-surface-variant">{{ product.brand }}</p>{% endif %}
+                            <h2 class="font-title text-title-lg text-light-on-surface">
+                                <a href="{{ path('app_product_show', {id: product.id}) }}" class="hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">{{ product.name }}</a>
+                            </h2>
+                            <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">Prix unitaire : {{ line.unitPriceInCents|price }}</p>
+                        </div>
+                        <div class="flex items-center gap-gutter-md">
+                            <div class="inline-flex items-center border border-light-outline-variant rounded" role="group" aria-label="Quantité de {{ product.name }}">
+                                <button type="button" data-action="live#action" data-live-action-param="decrement" data-live-id-param="{{ product.id }}" {{ line.quantity <= 1 ? 'disabled' }} aria-label="Diminuer la quantité" class="w-10 h-10 inline-flex items-center justify-center text-light-on-surface hover:text-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                                </button>
+                                <span class="font-title text-title-md text-light-on-surface w-8 text-center tabular-nums" aria-live="polite">{{ line.quantity }}</span>
+                                <button type="button" data-action="live#action" data-live-action-param="increment" data-live-id-param="{{ product.id }}" {{ line.quantity >= min(product.stock, constant('App\\Service\\CartService::MAX_QUANTITY')) ? 'disabled' }} aria-label="Augmenter la quantité" class="w-10 h-10 inline-flex items-center justify-center text-light-on-surface hover:text-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                                </button>
+                            </div>
+                            <p class="font-title text-title-md text-light-on-surface tabular-nums w-24 text-right">{{ line.totalInCents|price }}</p>
+                            <button type="button" data-action="live#action" data-live-action-param="remove" data-live-id-param="{{ product.id }}" aria-label="Supprimer {{ product.name }} du panier" class="w-10 h-10 inline-flex items-center justify-center rounded text-light-on-surface-variant hover:text-light-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {# RÉSUMÉ SOUS-TOTAL #}
+            <aside class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded p-6 flex flex-col gap-gutter-lg" aria-label="Résumé du panier">
+                <h2 class="font-headline text-headline-md text-light-on-surface">Sous-total</h2>
+                <div class="flex flex-col gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
+                    <div class="flex justify-between">
+                        <span class="font-body text-body-md text-light-on-surface-variant">Articles ({{ this.itemCount }})</span>
+                        <span class="cart-subtotal font-title text-title-md text-light-on-surface tabular-nums" aria-live="polite">{{ this.subtotalInCents|price }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="font-body text-body-md text-light-on-surface-variant">Livraison estimée</span>
+                        <span class="font-body text-body-md text-success">Offerte</span>
+                    </div>
+                </div>
+                {# Étape 9 (commande) pas encore disponible : invité -> connexion ; connecté -> bouton désactivé. #}
+                {% if is_granted('IS_AUTHENTICATED') %}
+                    <twig:Button variant="primary" icon="arrow_forward" :disabled="true" block>Commander</twig:Button>
+                    <p class="font-body text-body-md text-light-on-surface-variant text-center">La commande sera disponible prochainement.</p>
+                {% else %}
+                    <twig:Button href="{{ path('app_login') }}" variant="primary" icon="arrow_forward" block>Commander</twig:Button>
+                    <p class="font-body text-body-md text-light-on-surface-variant text-center">Connectez-vous pour finaliser votre commande. Votre panier est conservé.</p>
+                {% endif %}
+            </aside>
+        </div>
+    {% endif %}
+</div>

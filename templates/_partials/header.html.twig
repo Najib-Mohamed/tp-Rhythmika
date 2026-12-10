@@ -1,17 +1,16 @@
 {#
     En-tête réutilisable (desktop + mobile avec menu hamburger repliable, contrôleur Stimulus `mobile-menu`).
     Connexion / inscription / compte / déconnexion : étape 7 (authentification).
-    Étape 8 : renseigner `links.cart` avec path(...) et fournir `cart_count`.
+    Panier : composant Live `CartCounter` (lien + badge), rafraîchi par l'événement `cart:updated`.
 #}
 {% set route = app.current_route|default('') %}
-{% set links = {login: path('app_login'), register: path('app_register'), account: path('app_account'), cart: null} %}
-{% set cart_count = cart_count|default(0) %}
+{% set links = {login: path('app_login'), register: path('app_register'), account: path('app_account')} %}
 {% set home_active = route == 'app_home' %}
 {% set login_active = route == 'app_login' %}
 {% set register_active = route == 'app_register' %}
 {% set account_active = route == 'app_account' %}
 {% set shop_active = route in ['app_catalog', 'app_product_show', 'app_category_show'] %}
-{% set cart_label = cart_count > 0 ? 'Panier, ' ~ cart_count ~ (cart_count > 1 ? ' articles' : ' article') : 'Panier' %}
+{% set cart_active = route == 'app_cart' %}
 {% set link_base = 'font-label text-label-lg py-1 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded ' %}
 {% set link_idle = link_base ~ 'text-light-inverse-on-surface hover:text-dark-primary' %}
 {% set link_active = link_base ~ 'text-dark-primary border-b-2 border-dark-primary' %}
@@ -44,14 +43,7 @@
                 <a href="{{ links.login }}" class="font-label text-label-lg {{ login_active ? 'text-dark-primary' : 'text-light-inverse-on-surface hover:text-dark-primary' }} transition-colors duration-state-change px-gutter-sm py-2"{% if login_active %} aria-current="page"{% endif %}>Connexion</a>
                 <a href="{{ links.register }}" class="font-label text-label-lg border rounded px-gutter-md py-2 transition-colors duration-state-change {{ register_active ? 'text-dark-primary border-dark-primary' : 'text-light-inverse-on-surface border-dark-outline-variant hover:border-dark-primary' }}"{% if register_active %} aria-current="page"{% endif %}>Inscription</a>
             {% endif %}
-            <twig:HeaderLink :href="links.cart" :aria-label="cart_label" class="inline-flex items-center gap-gutter-sm min-h-11 px-gutter-md py-2 rounded bg-dark-surface-container hover:bg-dark-surface-container-high text-light-inverse-on-surface transition-colors duration-state-change">
-                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
-                <span class="font-label text-label-lg">Panier</span>
-                {# Le badge n'apparaît que lorsque le panier contient des articles (étape 8). #}
-                {% if cart_count > 0 %}
-                    <twig:Badge variant="counter" class="min-w-5 h-5 px-1.5 justify-center" aria-hidden="true">{{ cart_count }}</twig:Badge>
-                {% endif %}
-            </twig:HeaderLink>
+            <twig:CartCounter variant="desktop" :active="cart_active" />
         </div>
     </div>
 
@@ -66,12 +58,7 @@
             <span class="font-wordmark text-wordmark-lg text-light-inverse-on-surface">RHYTHMIKA</span>
         </a>
 
-        <twig:HeaderLink :href="links.cart" :aria-label="cart_label" class="relative inline-flex items-center justify-center w-11 h-11 rounded text-light-inverse-on-surface hover:text-dark-primary">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
-            {% if cart_count > 0 %}
-                <twig:Badge variant="counter" class="absolute top-1 right-1 min-w-5 h-5 px-1 justify-center" aria-hidden="true">{{ cart_count }}</twig:Badge>
-            {% endif %}
-        </twig:HeaderLink>
+        <twig:CartCounter variant="mobile" :active="cart_active" />
     </div>
 
     {# MENU HAMBURGER REPLIABLE #}

@@ -1,0 +1,13 @@
+{#
+    Toast du panier (« Produit ajouté au panier »…), affiché par le contrôleur Stimulus `cart-toast`
+    à la réception de l'événement navigateur `cart:notify` émis par AddToCartButtonComponent.
+    Même rendu que les messages flash.
+#}
+<div data-controller="cart-toast" data-action="cart:notify@window->cart-toast#show" class="fixed bottom-gutter-lg right-gutter-lg left-gutter-lg sm:left-auto z-50 flex flex-col items-end gap-gutter-sm pointer-events-none">
+    <template data-cart-toast-target="template">
+        <div class="cart-toast pointer-events-auto flex items-center gap-gutter-md px-4 py-3 rounded border max-w-md" role="status" aria-live="polite">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true" data-role="icon">check_circle</span>
+            <p class="font-body text-body-md font-medium" data-role="message"></p>
+        </div>
+    </template>
+</div>

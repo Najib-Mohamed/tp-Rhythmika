@@ -1,0 +1,28 @@
+{#
+    Bouton « Ajouter au panier » (Live Component).
+    Props : productId (UUID), withQuantity (true sur la fiche produit : sélecteur +/-).
+    Le retour visuel (toast) est affiché par le contrôleur Stimulus `cart-toast` (événement navigateur `cart:notify`).
+#}
+{% set available = this.available %}
+{% if not available %}
+    <div {{ attributes }}>
+        <twig:Button variant="muted" :disabled="true" block>Rupture de stock</twig:Button>
+    </div>
+{% elseif withQuantity %}
+    <div {{ attributes.defaults({class: 'flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md'}) }}>
+        <div class="inline-flex items-center justify-between border border-light-outline-variant rounded bg-light-surface-container-lowest" role="group" aria-label="Quantité">
+            <button type="button" data-action="live#action" data-live-action-param="decrement" {{ quantity <= 1 ? 'disabled' }} aria-label="Diminuer la quantité" class="w-11 h-11 inline-flex items-center justify-center text-light-on-surface hover:text-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+            </button>
+            <span class="font-title text-title-md text-light-on-surface w-10 text-center tabular-nums" aria-live="polite">{{ quantity }}</span>
+            <button type="button" data-action="live#action" data-live-action-param="increment" {{ quantity >= this.maxQuantity ? 'disabled' }} aria-label="Augmenter la quantité" class="w-11 h-11 inline-flex items-center justify-center text-light-on-surface hover:text-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            </button>
+        </div>
+        <twig:Button variant="primary" icon="shopping_bag" size="lg" class="flex-1" data-action="live#action" data-live-action-param="add">Ajouter au panier</twig:Button>
+    </div>
+{% else %}
+    <div {{ attributes }}>
+        <twig:Button variant="primary" icon="shopping_bag" block data-action="live#action" data-live-action-param="add">Ajouter au panier</twig:Button>
+    </div>
+{% endif %}
