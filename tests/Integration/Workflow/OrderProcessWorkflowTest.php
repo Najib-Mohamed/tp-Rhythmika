@@ -37,7 +37,9 @@ final class OrderProcessWorkflowTest extends IntegrationTestCase
     private function amenerA(Order $commande, array $chemin): Order
     {
         foreach ($chemin as $transition) {
-            $this->workflow()->apply($commande, $transition);
+            // La transition « pay » exige la référence de transaction (fournie par PaymentService en production).
+            $contexte = 'pay' === $transition ? ['payment_reference' => 'FAKE-TEST'] : [];
+            $this->workflow()->apply($commande, $transition, $contexte);
         }
 
         return $commande;
@@ -87,6 +89,27 @@ final class OrderProcessWorkflowTest extends IntegrationTestCase
 
         self::assertSame($statut, $commande->getStatus());
         self::assertSame($attendues, $this->transitionsPossibles($commande), \sprintf('Transitions possibles au statut %s.', $statut->value));
+    }
+
+    public function testPayExigeUneReferenceDeTransaction(): void
+    {
+        $commande = $this->amenerA($this->commandeComplete(), ['checkout']);
+
+        try {
+            $this->workflow()->apply($commande, 'pay');
+            self::fail('La transition « pay » sans référence de transaction doit être refusée.');
+        } catch (\LogicException) {
+            self::assertNull($commande->getPaidAt(), 'Aucun paiement ne doit être enregistré.');
+        }
+    }
+
+    public function testPayEnregistreLePaiementEtDecrementeLeStock(): void
+    {
+        $commande = $this->amenerA($this->commandeComplete(), ['checkout', 'pay']);
+
+        self::assertSame('FAKE-TEST', $commande->getPaymentReference());
+        self::assertNotNull($commande->getPaidAt());
+        self::assertSame(8, $commande->getItems()->first()->getProduct()->getStock(), 'Stock 10 - quantité 2.');
     }
 
     public function testCheckoutMetLeStatutEnAttenteDePaiement(): void

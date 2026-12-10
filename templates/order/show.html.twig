@@ -44,9 +44,10 @@
                 {% if order.status.value == 'pending_payment' %}
                     <div class="pt-gutter-sm flex flex-col sm:flex-row justify-between gap-gutter-md">
                         <twig:Button href="{{ path('app_cart') }}" variant="outline" size="lg">Modifier le panier</twig:Button>
-                        <twig:Button variant="primary" icon="lock" size="lg" :disabled="true">Payer</twig:Button>
+                        {% if paymentUrl %}
+                            <twig:Button href="{{ paymentUrl }}" variant="primary" icon="lock" size="lg">Payer</twig:Button>
+                        {% endif %}
                     </div>
-                    <p class="font-body text-body-md text-light-on-surface-variant text-right">Le paiement sera disponible prochainement.</p>
                 {% else %}
                     <div class="pt-gutter-sm">
                         <twig:Badge variant="{{ order.status.value in ['cancelled', 'refunded'] ? 'danger' : 'success' }}">{{ order.status.label }}</twig:Badge>

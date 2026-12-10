@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande confirmée{% endblock %}
+
+{# Mise en page de la maquette design/rhythmika_confirmation_confirmation. #}
+{% block body %}
+    <div class="max-w-3xl w-full mx-auto px-gutter-md py-section">
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-8 flex flex-col gap-gutter-xl">
+            <div class="flex flex-col items-start gap-gutter-md border-b border-light-outline-variant pb-gutter-lg">
+                <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-success-container text-on-success-container">
+                    <span class="material-symbols-outlined text-headline-md" aria-hidden="true">check_circle</span>
+                </span>
+                <div>
+                    <p class="font-label text-label-sm uppercase tracking-wider text-success mb-gutter-xs">Commande confirmée</p>
+                    <h1 class="font-headline text-headline-lg text-light-on-surface">Merci, commande payée !</h1>
+                </div>
+                <p class="font-body text-body-lg text-light-on-surface-variant">
+                    Numéro de commande : <span class="font-title text-light-on-surface tabular-nums">#{{ order.reference }}</span>.
+                    Un e-mail de confirmation vient d'être envoyé à {{ order.customer.email }}.
+                </p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+                <h2 class="font-title text-title-lg text-light-on-surface">Récapitulatif de la commande</h2>
+                <div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded">
+                    {% for item in order.items %}
+                        <div class="px-4 py-3 flex justify-between gap-gutter-md">
+                            <span class="font-body text-body-md text-light-on-surface">{{ item.quantity }} × {{ item.productName }}</span>
+                            <span class="font-title text-title-md text-light-on-surface tabular-nums">{{ item.lineTotalInCents|price }}</span>
+                        </div>
+                    {% endfor %}
+                    <div class="px-4 py-3 bg-light-surface-container-low flex justify-between gap-gutter-md">
+                        <span class="font-title text-title-md text-light-on-surface">Total réglé</span>
+                        <span class="font-title text-title-lg text-light-primary tabular-nums">{{ order.totalInCents|price }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-gutter-md">
+                <twig:Button href="{{ path('app_catalog') }}" variant="primary" size="lg">Continuer mes achats</twig:Button>
+                <twig:Button href="{{ path('app_account') }}" variant="outline" size="lg">Mes commandes</twig:Button>
+            </div>
+        </div>
+    </div>
+{% endblock %}

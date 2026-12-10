@@ -6,7 +6,9 @@ namespace App\Controller;
 
 use App\Entity\Order;
 use App\Entity\User;
+use App\Enum\OrderStatus;
 use App\Exception\CheckoutException;
+use App\Payment\PaymentGatewayInterface;
 use App\Security\Voter\OrderVoter;
 use App\Service\CheckoutService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -44,8 +46,21 @@ final class OrderController extends AbstractController
 
     #[Route('/commande/{id}', name: 'app_order_show', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
     #[IsGranted(OrderVoter::VIEW, 'order')]
-    public function show(#[MapEntity] Order $order): Response
+    public function show(#[MapEntity] Order $order, PaymentGatewayInterface $gateway): Response
     {
-        return $this->render('order/show.html.twig', ['order' => $order]);
+        $paymentUrl = $this->isGranted(OrderVoter::PAY, $order) ? $gateway->initiate($order) : null;
+
+        return $this->render('order/show.html.twig', ['order' => $order, 'paymentUrl' => $paymentUrl]);
+    }
+
+    #[Route('/commande/{id}/confirmation', name: 'app_order_confirmation', requirements: ['id' => Requirement::UUID], methods: ['GET'])]
+    #[IsGranted(OrderVoter::VIEW, 'order')]
+    public function confirmation(#[MapEntity] Order $order): Response
+    {
+        if (OrderStatus::Paid !== $order->getStatus()) {
+            return $this->redirectToRoute('app_order_show', ['id' => $order->getId()], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('order/confirmation.html.twig', ['order' => $order]);
     }
 }

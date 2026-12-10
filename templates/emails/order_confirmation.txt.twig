@@ -1,0 +1,11 @@
+Merci {{ customer.firstName }}, votre commande est confirmée.
+
+Commande #{{ order.reference }} payée le {{ order.paidAt|date('d/m/Y à H:i') }}.
+
+{% for item in order.items %}
+- {{ item.quantity }} x {{ item.productName }} : {{ item.lineTotalInCents|price }}
+{% endfor %}
+
+Total réglé : {{ order.totalInCents|price }}
+
+Paiement effectué en mode simulation (boutique de démonstration).

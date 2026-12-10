@@ -147,6 +147,22 @@ class Order
     }
 
     /**
+     * Enregistre le paiement (date et référence de transaction) ; appelé uniquement par le listener de la transition « pay ».
+     */
+    public function recordPayment(string $paymentReference, \DateTimeImmutable $paidAt): void
+    {
+        if (OrderStatus::PendingPayment !== $this->status) {
+            throw new \LogicException('Le paiement ne peut être enregistré que sur une commande en attente de paiement.');
+        }
+        if (null !== $this->paidAt) {
+            throw new \LogicException('Le paiement de cette commande est déjà enregistré.');
+        }
+
+        $this->paymentReference = $paymentReference;
+        $this->paidAt = $paidAt;
+    }
+
+    /**
      * @return Collection<int, OrderItem>
      */
     public function getItems(): Collection

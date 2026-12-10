@@ -146,6 +146,32 @@ final class CheckoutServiceTest extends IntegrationTestCase
         self::assertNotSame($ancienne->getReference(), $nouvelle->getReference());
     }
 
+    public function testUneCommandePayeeEntreTempsNEstJamaisAnnulee(): void
+    {
+        $cajon = $this->produit();
+        $this->panier()->add($cajon, 1);
+        $client = $this->client();
+        $ancienne = $this->checkout()->placeOrder($client);
+        $idAncienne = $ancienne->getId();
+        // Un paiement concurrent passe la commande à « paid » par une autre voie ; l'entité en mémoire est périmée.
+        $this->em()->getConnection()->executeStatement(
+            'UPDATE orders SET status = :status, paid_at = NOW() WHERE id = :id',
+            ['status' => OrderStatus::Paid->value, 'id' => $idAncienne->toBinary()],
+        );
+        self::assertSame(OrderStatus::PendingPayment, $ancienne->getStatus());
+
+        $this->panier()->setQuantity($cajon->getId(), 2);
+        $nouvelle = $this->checkout()->placeOrder($client);
+
+        self::assertFalse($idAncienne->equals($nouvelle->getId()));
+        self::assertSame(
+            OrderStatus::Paid->value,
+            $this->em()->getConnection()->fetchOne('SELECT status FROM orders WHERE id = :id', ['id' => $idAncienne->toBinary()]),
+            'La commande payée ne doit pas être annulée.',
+        );
+        self::assertSame(OrderStatus::PendingPayment, $nouvelle->getStatus());
+    }
+
     public function testUnChangementDePrixApresLeCheckoutNeModifiePasLaLigne(): void
     {
         $produit = $this->produit('Cajon', 12_500);

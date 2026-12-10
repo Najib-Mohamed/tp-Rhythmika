@@ -10,13 +10,17 @@ use Symfony\Component\Workflow\Event\GuardEvent;
 use Symfony\Component\Workflow\TransitionBlocker;
 
 /**
- * Gardes du workflow « order_process » (transition checkout).
+ * Gardes du workflow « order_process » (transitions checkout, pay et cancel).
  */
 final class OrderWorkflowGuardSubscriber implements EventSubscriberInterface
 {
     public static function getSubscribedEvents(): array
     {
-        return ['workflow.order_process.guard.checkout' => 'onGuardCheckout'];
+        return [
+            'workflow.order_process.guard.checkout' => 'onGuardCheckout',
+            'workflow.order_process.guard.pay' => 'onGuardPay',
+            'workflow.order_process.guard.cancel' => 'onGuardCancel',
+        ];
     }
 
     public function onGuardCheckout(GuardEvent $event): void
@@ -34,6 +38,38 @@ final class OrderWorkflowGuardSubscriber implements EventSubscriberInterface
         }
         if (null === $order->getReference()) {
             $event->addTransitionBlocker(new TransitionBlocker('La commande n\'a pas de référence.', 'order_without_reference'));
+        }
+    }
+
+    /**
+     * Défense en profondeur : une commande déjà payée ne peut jamais être annulée (mise à jour perdue checkout/paiement).
+     */
+    public function onGuardCancel(GuardEvent $event): void
+    {
+        $order = $event->getSubject();
+        if ($order instanceof Order && null !== $order->getPaidAt()) {
+            $event->addTransitionBlocker(new TransitionBlocker('Une commande déjà payée ne peut pas être annulée.', 'order_already_paid'));
+        }
+    }
+
+    /**
+     * Le paiement n'est possible que si chaque produit existe encore et dispose d'un stock suffisant.
+     * Les produits doivent avoir été verrouillés et rafraîchis avant l'appel (voir PaymentService).
+     */
+    public function onGuardPay(GuardEvent $event): void
+    {
+        $order = $event->getSubject();
+        if (!$order instanceof Order) {
+            return;
+        }
+
+        foreach ($order->getItems() as $item) {
+            $product = $item->getProduct();
+            if (null === $product) {
+                $event->addTransitionBlocker(new TransitionBlocker(\sprintf('« %s » n\'est plus disponible.', $item->getProductName()), 'product_removed'));
+            } elseif ($product->getStock() < $item->getQuantity()) {
+                $event->addTransitionBlocker(new TransitionBlocker(\sprintf('Stock insuffisant pour « %s » : le paiement n\'a pas été effectué.', $item->getProductName()), 'insufficient_stock'));
+            }
         }
     }
 }

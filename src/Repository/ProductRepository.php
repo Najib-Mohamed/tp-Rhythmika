@@ -8,6 +8,8 @@ use App\Entity\Product;
 use App\Enum\ProductLevel;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
@@ -90,6 +92,30 @@ class ProductRepository extends ServiceEntityRepository
             ->setParameter('active', true)
             ->setParameter('ids', array_map(static fn (string $uuid): string => Uuid::fromString($uuid)->toBinary(), $uuids), ArrayParameterType::BINARY)
             ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Verrouille (PESSIMISTIC_WRITE) et rafraîchit les produits donnés, triés par id pour éviter les interblocages.
+     * À appeler dans une transaction.
+     *
+     * @param list<Uuid> $ids
+     *
+     * @return list<Product>
+     */
+    public function lockByIds(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('p')
+            ->where('p.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Uuid $id): string => $id->toBinary(), $ids), ArrayParameterType::BINARY)
+            ->orderBy('p.id', 'ASC')
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
     }
 

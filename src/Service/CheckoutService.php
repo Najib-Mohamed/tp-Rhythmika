@@ -52,7 +52,8 @@ final class CheckoutService
         }
 
         return $this->entityManager->wrapInTransaction(function () use ($customer, $lines): Order {
-            foreach ($this->orders->findPendingPaymentFor($customer) as $pending) {
+            // Relecture verrouillée : une commande payée entre-temps n'est plus « pending_payment » et n'est donc jamais annulée.
+            foreach ($this->orders->findPendingPaymentForUpdate($customer) as $pending) {
                 if ($this->matches($pending, $lines)) {
                     return $pending;
                 }
