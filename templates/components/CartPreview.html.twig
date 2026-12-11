@@ -1,0 +1,41 @@
+{#
+    Aperçu du panier (Live Component, lecture seule) affiché dans la modale de l'en-tête.
+    Chargé à l'ouverture (loading="lazy") ; la modification des quantités reste sur la page /panier.
+#}
+{# Placeholder du chargement lazy : une macro (et non un bloc), sinon il serait rendu à côté de l'élément racine. #}
+{% macro placeholder(props) %}
+    <p class="cart-preview-loading px-6 py-gutter-lg font-body text-body-md text-light-on-surface-variant" role="status">Chargement du panier…</p>
+{% endmacro %}
+{% set lines = this.lines %}
+<div {{ attributes.defaults({class: 'cart-preview flex flex-col flex-1 min-h-0'}) }}>
+    {% if lines is empty %}
+        <div class="flex-1 flex flex-col items-center justify-center text-center gap-gutter-md px-6 py-section">
+            <span class="material-symbols-outlined text-headline-lg text-light-on-surface-variant" aria-hidden="true">shopping_bag</span>
+            <p class="font-title text-title-lg text-light-on-surface">Votre panier est vide</p>
+            <twig:Button href="{{ path('app_catalog') }}" variant="primary" icon="arrow_forward">Voir la boutique</twig:Button>
+        </div>
+    {% else %}
+        <ul class="flex-1 overflow-y-auto divide-y divide-light-outline-variant" aria-label="Articles du panier">
+            {% for line in lines %}
+                {% set product = line.product %}
+                <li class="cart-preview-row flex items-center gap-gutter-md px-6 py-4">
+                    <a href="{{ path('app_product_show', {id: product.id}) }}" class="w-16 h-16 rounded overflow-hidden shrink-0 bg-light-surface-container-low" tabindex="-1" aria-hidden="true">
+                        {{ include('_partials/product_image.html.twig', {filename: product.imageFilename, alt: product.name, image_filter: 'product_thumb'}) }}
+                    </a>
+                    <div class="flex-1 min-w-0">
+                        <a href="{{ path('app_product_show', {id: product.id}) }}" class="font-title text-title-md text-light-on-surface hover:text-light-primary line-clamp-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">{{ product.name }}</a>
+                        <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">{{ line.quantity }} × {{ line.unitPriceInCents|price }}</p>
+                    </div>
+                    <p class="font-title text-title-md text-light-on-surface tabular-nums">{{ line.totalInCents|price }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+        <div class="border-t border-light-outline-variant px-6 py-5 flex flex-col gap-gutter-md bg-light-surface-container-lowest">
+            <div class="flex justify-between items-baseline">
+                <span class="font-body text-body-md text-light-on-surface-variant">Sous-total ({{ this.itemCount }} {{ this.itemCount > 1 ? 'articles' : 'article' }})</span>
+                <span class="cart-preview-subtotal font-title text-title-lg text-light-on-surface tabular-nums" aria-live="polite">{{ this.subtotalInCents|price }}</span>
+            </div>
+            <twig:Button href="{{ path('app_cart') }}" variant="primary" icon="arrow_forward" block>Voir mon panier</twig:Button>
+        </div>
+    {% endif %}
+</div>

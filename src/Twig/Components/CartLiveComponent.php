@@ -47,32 +47,24 @@ final class CartLiveComponent
         return array_sum(array_map(static fn (CartLine $line): int => $line->quantity, $this->getLines()));
     }
 
+    /**
+     * Fixe la quantité d'une ligne (appelée une seule fois par le client après sa série de clics).
+     * Valeur bornée entre 1 et min(stock, MAX_QUANTITY) ; ligne inconnue ignorée.
+     */
     #[LiveAction]
-    public function increment(#[LiveArg] string $id): void
+    public function setQuantity(#[LiveArg] string $id, #[LiveArg] int $quantity): void
     {
-        $this->change($id, 1);
-    }
-
-    #[LiveAction]
-    public function decrement(#[LiveArg] string $id): void
-    {
-        $this->change($id, -1);
+        if (isset($this->cart->getQuantities()[$id])) {
+            // La quantité minimale d'une ligne est 1 : pour retirer un article, on utilise « remove ».
+            $this->cart->setQuantity($id, max(1, min($quantity, CartService::MAX_QUANTITY)));
+        }
+        $this->afterChange();
     }
 
     #[LiveAction]
     public function remove(#[LiveArg] string $id): void
     {
         $this->cart->remove($id);
-        $this->afterChange();
-    }
-
-    private function change(string $id, int $delta): void
-    {
-        $current = $this->cart->getQuantities()[$id] ?? null;
-        // La quantité minimale d'une ligne est 1 : pour retirer un article, on utilise « remove ».
-        if (null !== $current && $current + $delta >= 1) {
-            $this->cart->setQuantity($id, $current + $delta);
-        }
         $this->afterChange();
     }
 

@@ -145,30 +145,6 @@ final class ComposantsPanierTest extends WebTestCase
         $this->assertComponentNotEmitEvent($composant, 'cart:updated');
     }
 
-    public function testIncrementEstBorneAuStock(): void
-    {
-        $produit = $this->produit(2);
-        $composant = $this->createLiveComponent('AddToCartButtonComponent', ['productId' => $this->cle($produit), 'withQuantity' => true], $this->client);
-
-        $composant->call('increment');
-        self::assertSame(2, $composant->component()->quantity);
-
-        $composant->call('increment');
-        self::assertSame(2, $composant->component()->quantity, 'La quantité ne dépasse pas le stock.');
-    }
-
-    public function testDecrementEstBorneA1(): void
-    {
-        $produit = $this->produit(5);
-        $composant = $this->createLiveComponent('AddToCartButtonComponent', ['productId' => $this->cle($produit), 'quantity' => 2, 'withQuantity' => true], $this->client);
-
-        $composant->call('decrement');
-        self::assertSame(1, $composant->component()->quantity);
-
-        $composant->call('decrement');
-        self::assertSame(1, $composant->component()->quantity, 'La quantité ne descend pas sous 1.');
-    }
-
     public function testQuantiteSaisieHorsBornesEstRamenee(): void
     {
         $produit = $this->produit(3);
@@ -199,49 +175,106 @@ final class ComposantsPanierTest extends WebTestCase
         self::assertCount(0, $composant->render()->crawler()->filter('.cart-row'));
     }
 
-    public function testIncrementerUneLigne(): void
+    public function testAjouterUtiliseLaQuantiteEcriteDansLeModele(): void
+    {
+        $produit = $this->produit(10);
+        $composant = $this->createLiveComponent('AddToCartButtonComponent', ['productId' => $this->cle($produit), 'withQuantity' => true], $this->client);
+
+        $composant->set('quantity', 4);
+        $composant->call('add');
+
+        self::assertSame([$this->cle($produit) => 4], $this->panierEnSession());
+    }
+
+    public function testAjouterBorneLaQuantiteEcriteAuStock(): void
+    {
+        $produit = $this->produit(3);
+        $composant = $this->createLiveComponent('AddToCartButtonComponent', ['productId' => $this->cle($produit), 'withQuantity' => true], $this->client);
+
+        $composant->set('quantity', 500);
+        $composant->call('add');
+
+        self::assertSame([$this->cle($produit) => 3], $this->panierEnSession());
+    }
+
+    public function testStepperClientEstRenduAvecLesBornes(): void
+    {
+        $produit = $this->produit(7);
+        $composant = $this->createLiveComponent('AddToCartButtonComponent', ['productId' => $this->cle($produit), 'withQuantity' => true], $this->client);
+
+        $champ = $composant->render()->crawler()->filter('input[type=number][data-model="norender|quantity"]');
+        self::assertCount(1, $champ);
+        self::assertSame('1', $champ->attr('min'));
+        self::assertSame('7', $champ->attr('max'));
+    }
+
+    public function testSetQuantityFixeLaQuantiteEtEmetCartUpdated(): void
     {
         $produit = $this->produit(10);
         $this->preparerSession([$this->cle($produit) => 2]);
         $composant = $this->createLiveComponent('CartLiveComponent', [], $this->client);
 
-        $composant->call('increment', ['id' => $this->cle($produit)]);
+        $composant->call('setQuantity', ['id' => $this->cle($produit), 'quantity' => 5]);
 
-        self::assertSame([$this->cle($produit) => 3], $this->panierEnSession());
+        self::assertSame([$this->cle($produit) => 5], $this->panierEnSession());
         $this->assertComponentEmitEvent($composant, 'cart:updated');
     }
 
-    public function testIncrementerNeDepassePasLeStock(): void
+    public function testSetQuantityEstBorneAuStock(): void
     {
         $produit = $this->produit(3);
-        $this->preparerSession([$this->cle($produit) => 3]);
+        $this->preparerSession([$this->cle($produit) => 1]);
         $composant = $this->createLiveComponent('CartLiveComponent', [], $this->client);
 
-        $composant->call('increment', ['id' => $this->cle($produit)]);
+        $composant->call('setQuantity', ['id' => $this->cle($produit), 'quantity' => 50]);
 
         self::assertSame([$this->cle($produit) => 3], $this->panierEnSession());
     }
 
-    public function testDecrementerUneLigne(): void
+    public function testSetQuantityEstBorneA99(): void
+    {
+        $produit = $this->produit(500);
+        $this->preparerSession([$this->cle($produit) => 1]);
+        $composant = $this->createLiveComponent('CartLiveComponent', [], $this->client);
+
+        $composant->call('setQuantity', ['id' => $this->cle($produit), 'quantity' => 1000]);
+
+        self::assertSame([$this->cle($produit) => 99], $this->panierEnSession());
+    }
+
+    public function testSetQuantityEstRelevee(): void
     {
         $produit = $this->produit(10);
         $this->preparerSession([$this->cle($produit) => 3]);
         $composant = $this->createLiveComponent('CartLiveComponent', [], $this->client);
 
-        $composant->call('decrement', ['id' => $this->cle($produit)]);
-
-        self::assertSame([$this->cle($produit) => 2], $this->panierEnSession());
-    }
-
-    public function testDecrementerNeDescendPasSous1(): void
-    {
-        $produit = $this->produit(10);
-        $this->preparerSession([$this->cle($produit) => 1]);
-        $composant = $this->createLiveComponent('CartLiveComponent', [], $this->client);
-
-        $composant->call('decrement', ['id' => $this->cle($produit)]);
+        $composant->call('setQuantity', ['id' => $this->cle($produit), 'quantity' => -2]);
 
         self::assertSame([$this->cle($produit) => 1], $this->panierEnSession(), 'Pour retirer un article, on utilise « remove ».');
+    }
+
+    public function testSetQuantityIgnoreUneLigneInconnue(): void
+    {
+        $present = $this->produit(10);
+        $absent = $this->produit(10);
+        $this->preparerSession([$this->cle($present) => 2]);
+        $composant = $this->createLiveComponent('CartLiveComponent', [], $this->client);
+
+        $composant->call('setQuantity', ['id' => $this->cle($absent), 'quantity' => 4]);
+
+        self::assertSame([$this->cle($present) => 2], $this->panierEnSession());
+    }
+
+    public function testRenduPanierPorteLesDonneesPourLeCalculClient(): void
+    {
+        $produit = $this->produit(5, 1_999);
+        $this->preparerSession([$this->cle($produit) => 2]);
+        $composant = $this->createLiveComponent('CartLiveComponent', [], $this->client);
+
+        $ligne = $composant->render()->crawler()->filter('.cart-row');
+        self::assertSame('1999', $ligne->attr('data-unit-price'));
+        self::assertSame('2', $ligne->attr('data-quantity'));
+        self::assertSame('5', $ligne->attr('data-max'));
     }
 
     public function testSupprimerUneLigne(): void
@@ -276,7 +309,7 @@ final class ComposantsPanierTest extends WebTestCase
         $this->preparerSession([$this->cle($produit) => 2]);
         $composant = $this->createLiveComponent('CartLiveComponent', [], $this->client);
 
-        $composant->call('increment', ['id' => 'pas-un-uuid']);
+        $composant->call('setQuantity', ['id' => 'pas-un-uuid', 'quantity' => 5]);
         $composant->call('remove', ['id' => 'pas-un-uuid']);
 
         self::assertSame([$this->cle($produit) => 2], $this->panierEnSession());
@@ -302,7 +335,7 @@ final class ComposantsPanierTest extends WebTestCase
         $this->preparerSession([$this->cle($produit) => 1]);
         $composant = $this->createLiveComponent('CartLiveComponent', [], $this->client);
 
-        $composant->call('increment', ['id' => $this->cle($produit)]);
+        $composant->call('setQuantity', ['id' => $this->cle($produit), 'quantity' => 2]);
 
         // 2 x 19,99 = 39,98.
         self::assertStringContainsString('39,98', $composant->render()->crawler()->filter('.cart-subtotal')->text());
@@ -362,5 +395,67 @@ final class ComposantsPanierTest extends WebTestCase
         $composant = $this->createLiveComponent('CartCounter', [], $this->client);
 
         self::assertSame('Panier, 2 articles', $composant->render()->crawler()->filter('a')->attr('aria-label'));
+    }
+
+    // ---------- CartPreview (modale de l'en-tête) ----------
+
+    public function testApercuListeLesProduitsEtLeSousTotal(): void
+    {
+        $a = $this->produit(10, 12_500, 'Cajon');
+        $b = $this->produit(10, 4_990, 'Bongos');
+        $this->preparerSession([$this->cle($a) => 2, $this->cle($b) => 1]);
+        $composant = $this->createLiveComponent('CartPreview', [], $this->client);
+
+        $rendu = $composant->render()->crawler();
+
+        self::assertCount(2, $rendu->filter('.cart-preview-row'));
+        self::assertStringContainsString('Cajon', $rendu->filter('.cart-preview-row')->first()->text());
+        // 2 x 125,00 + 49,90 = 299,90.
+        self::assertStringContainsString('299,90', $rendu->filter('.cart-preview-subtotal')->text());
+        self::assertSame('/panier', $rendu->selectLink('Voir mon panier')->attr('href'));
+    }
+
+    public function testApercuPanierVideAfficheEtatVideEtLienCatalogue(): void
+    {
+        $composant = $this->createLiveComponent('CartPreview', [], $this->client);
+        $rendu = $composant->render()->crawler();
+
+        self::assertStringContainsString('Votre panier est vide', $rendu->text());
+        self::assertCount(0, $rendu->filter('.cart-preview-row'));
+        self::assertSame('/produits', $rendu->selectLink('Voir la boutique')->attr('href'));
+        self::assertCount(0, $rendu->selectLink('Voir mon panier'));
+    }
+
+    public function testApercuSeRafraichitSurCartUpdated(): void
+    {
+        $produit = $this->produit(10, 1_000);
+        $composant = $this->createLiveComponent('CartPreview', [], $this->client);
+        self::assertStringContainsString('Votre panier est vide', $composant->render()->crawler()->text());
+
+        $this->preparerSession([$this->cle($produit) => 3]);
+        $composant->emit('cart:updated');
+
+        self::assertCount(1, $composant->render()->crawler()->filter('.cart-preview-row'));
+    }
+
+    /**
+     * Non-régression : Live exige un seul élément racine. Le placeholder du chargement lazy
+     * ne doit jamais apparaître dans le rendu réel (il était rendu à côté de la racine).
+     */
+    public function testApercuRenduAvecUnSeulElementRacineSansPlaceholder(): void
+    {
+        $composant = $this->createLiveComponent('CartPreview', [], $this->client);
+        $html = trim($composant->render()->toString());
+
+        self::assertStringNotContainsString('Chargement du panier', $html);
+        self::assertStringStartsWith('<div', $html);
+
+        $document = new \DOMDocument();
+        @$document->loadHTML('<?xml encoding="UTF-8"><body>'.$html.'</body>');
+        $racines = array_filter(
+            iterator_to_array($document->getElementsByTagName('body')->item(0)->childNodes),
+            static fn (\DOMNode $noeud): bool => \XML_ELEMENT_NODE === $noeud->nodeType,
+        );
+        self::assertCount(1, $racines, 'Le composant doit rendre un seul élément racine.');
     }
 }

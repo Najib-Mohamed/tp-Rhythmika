@@ -298,6 +298,6 @@ final class CatalogueTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertStringNotContainsString('cdn.tailwindcss.com', (string) $client->getResponse()->getContent());
-        self::assertSelectorExists('header[data-controller="mobile-menu"]', 'L\'en-tête doit piloter le menu mobile via Stimulus.');
+        self::assertSelectorExists('header[data-controller~="mobile-menu"]', 'L\'en-tête doit piloter le menu mobile via Stimulus.');
     }
 }
