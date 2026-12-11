@@ -49,6 +49,29 @@ final class PanierTest extends WebTestCase
         self::assertSelectorExists('header [aria-label="Panier, 3 articles"]');
     }
 
+    public function testEnTeteContientDeclencheurEtModaleDuPanier(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/produits');
+
+        self::assertResponseIsSuccessful();
+        // Desktop et mobile : lien /panier (repli sans JS) qui ouvre la modale.
+        self::assertSelectorCount(2, 'header a[href="/panier"][aria-haspopup="dialog"][aria-controls="cart-modal"][aria-expanded="false"][data-action="cart-modal#open"]');
+        self::assertSelectorExists('header dialog#cart-modal[data-cart-modal-target="dialog"]');
+        self::assertSelectorExists('header dialog#cart-modal button[aria-label="Fermer le panier"]');
+        self::assertSelectorExists('header[data-controller~="cart-modal"]');
+    }
+
+    public function testSurLaPageCartLeBoutonResteUnSimpleLien(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/panier');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('header a[href="/panier"][aria-haspopup="dialog"]');
+        self::assertSelectorExists('header a[href="/panier"][aria-current="page"]');
+    }
+
     public function testProduitsInvalidesSontRetiresDuPanier(): void
     {
         $client = static::createClient();

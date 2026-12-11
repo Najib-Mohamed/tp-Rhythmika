@@ -10,12 +10,13 @@
     </div>
 {% elseif withQuantity %}
     <div {{ attributes.defaults({class: 'flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md'}) }}>
-        <div class="inline-flex items-center justify-between border border-light-outline-variant rounded bg-light-surface-container-lowest" role="group" aria-label="Quantité">
-            <button type="button" data-action="live#action" data-live-action-param="decrement" {{ quantity <= 1 ? 'disabled' }} aria-label="Diminuer la quantité" class="w-11 h-11 inline-flex items-center justify-center text-light-on-surface hover:text-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
+        {# Sélecteur 100 % client (Stimulus quantity-stepper) : la valeur part avec l'action « add » via data-model. #}
+        <div class="inline-flex items-center justify-between border border-light-outline-variant rounded bg-light-surface-container-lowest" role="group" aria-label="Quantité" data-controller="quantity-stepper">
+            <button type="button" data-quantity-stepper-target="decrement" data-action="quantity-stepper#decrement" {{ quantity <= 1 ? 'disabled' }} aria-label="Diminuer la quantité" class="w-11 h-11 inline-flex items-center justify-center text-light-on-surface hover:text-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
             </button>
-            <span class="font-title text-title-md text-light-on-surface w-10 text-center tabular-nums" aria-live="polite">{{ quantity }}</span>
-            <button type="button" data-action="live#action" data-live-action-param="increment" {{ quantity >= this.maxQuantity ? 'disabled' }} aria-label="Augmenter la quantité" class="w-11 h-11 inline-flex items-center justify-center text-light-on-surface hover:text-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
+            <input type="number" inputmode="numeric" min="1" max="{{ this.maxQuantity }}" value="{{ quantity }}" data-model="norender|quantity" data-quantity-stepper-target="input" data-action="change->quantity-stepper#normalize" aria-label="Quantité à ajouter" aria-live="polite" class="font-title text-title-md text-light-on-surface w-12 text-center tabular-nums bg-transparent border-0 p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
+            <button type="button" data-quantity-stepper-target="increment" data-action="quantity-stepper#increment" {{ quantity >= this.maxQuantity ? 'disabled' }} aria-label="Augmenter la quantité" class="w-11 h-11 inline-flex items-center justify-center text-light-on-surface hover:text-light-primary disabled:opacity-50 disabled:cursor-not-allowed">
                 <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
             </button>
         </div>

@@ -3,16 +3,18 @@
     Sans article, le badge est masqué ; l'aria-label annonce le nombre d'articles.
 #}
 {% set count = this.count %}
+{# Hors page panier : le lien ouvre la modale (contrôleur `cart-modal`) ; sans JavaScript, il mène à /panier. #}
+{% set modal_attrs = active ? '' : 'data-cart-modal-trigger data-action="cart-modal#open" aria-haspopup="dialog" aria-expanded="false" aria-controls="cart-modal"' %}
 {% set label = count > 0 ? 'Panier, ' ~ count ~ (count > 1 ? ' articles' : ' article') : 'Panier' %}
 {% if variant == 'mobile' %}
-    <a href="{{ path('app_cart') }}" aria-label="{{ label }}"{% if active %} aria-current="page"{% endif %} {{ attributes.defaults({class: 'relative inline-flex items-center justify-center w-11 h-11 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ' ~ (active ? 'text-dark-primary' : 'text-light-inverse-on-surface hover:text-dark-primary')}) }}>
+    <a href="{{ path('app_cart') }}" {{ modal_attrs|raw }} aria-label="{{ label }}"{% if active %} aria-current="page"{% endif %} {{ attributes.defaults({class: 'relative inline-flex items-center justify-center w-11 h-11 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ' ~ (active ? 'text-dark-primary' : 'text-light-inverse-on-surface hover:text-dark-primary')}) }}>
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
         {% if count > 0 %}
             <twig:Badge variant="counter" class="absolute top-1 right-1 min-w-5 h-5 px-1 justify-center" aria-hidden="true">{{ count }}</twig:Badge>
         {% endif %}
     </a>
 {% else %}
-    <a href="{{ path('app_cart') }}" aria-label="{{ label }}"{% if active %} aria-current="page"{% endif %} {{ attributes.defaults({class: 'inline-flex items-center gap-gutter-sm min-h-11 px-gutter-md py-2 rounded transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ' ~ (active ? 'bg-dark-surface-container-high text-dark-primary border border-dark-primary' : 'bg-dark-surface-container hover:bg-dark-surface-container-high text-light-inverse-on-surface')}) }}>
+    <a href="{{ path('app_cart') }}" {{ modal_attrs|raw }} aria-label="{{ label }}"{% if active %} aria-current="page"{% endif %} {{ attributes.defaults({class: 'inline-flex items-center gap-gutter-sm min-h-11 px-gutter-md py-2 rounded transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ' ~ (active ? 'bg-dark-surface-container-high text-dark-primary border border-dark-primary' : 'bg-dark-surface-container hover:bg-dark-surface-container-high text-light-inverse-on-surface')}) }}>
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
         <span class="font-label text-label-lg">Panier</span>
         {% if count > 0 %}

@@ -1,7 +1,7 @@
 {#
     En-tête réutilisable (desktop + mobile avec menu hamburger repliable, contrôleur Stimulus `mobile-menu`).
     Connexion / inscription / compte / déconnexion : étape 7 (authentification).
-    Panier : composant Live `CartCounter` (lien + badge), rafraîchi par l'événement `cart:updated`.
+    Panier : composant Live `CartCounter` (lien + badge, ouvre la modale CartPreview), rafraîchi par l'événement `cart:updated`.
 #}
 {% set route = app.current_route|default('') %}
 {% set links = {login: path('app_login'), register: path('app_register'), account: path('app_account')} %}
@@ -16,8 +16,8 @@
 {% set link_active = link_base ~ 'text-dark-primary border-b-2 border-dark-primary' %}
 
 <header class="sticky top-0 z-40 bg-light-inverse-surface text-light-inverse-on-surface border-b border-dark-outline-variant"
-        data-controller="mobile-menu"
-        data-action="keydown@window->mobile-menu#closeOnEscape">
+        data-controller="mobile-menu cart-modal"
+        data-action="keydown@window->mobile-menu#closeOnEscape turbo:before-cache@document->cart-modal#close">
 
     {# DESKTOP #}
     <div class="hidden lg:flex max-w-7xl mx-auto px-gutter-lg h-20 items-center justify-between gap-gutter-lg">
@@ -81,4 +81,16 @@
             </div>
         </div>
     </nav>
+
+    {# MODALE PANIER (drawer à droite, <dialog> natif piloté par le contrôleur `cart-modal`) #}
+    <dialog id="cart-modal" data-cart-modal-target="dialog" data-action="close->cart-modal#onClose click->cart-modal#closeOnBackdrop" aria-labelledby="cart-modal-title"
+            class="m-0 ml-auto h-dvh max-h-none w-full max-w-md p-0 bg-light-surface text-light-on-surface shadow-xl backdrop:bg-black/50 open:flex open:flex-col">
+        <div class="flex items-center justify-between px-6 h-16 shrink-0 border-b border-light-outline-variant">
+            <h2 id="cart-modal-title" class="font-headline text-headline-md text-light-on-surface">Mon panier</h2>
+            <button type="button" data-action="cart-modal#close" aria-label="Fermer le panier" class="w-11 h-11 inline-flex items-center justify-center rounded text-light-on-surface-variant hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+            </button>
+        </div>
+        <twig:CartPreview loading="lazy" />
+    </dialog>
 </header>

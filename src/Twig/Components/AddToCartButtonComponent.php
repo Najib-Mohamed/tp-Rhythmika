@@ -30,7 +30,7 @@ final class AddToCartButtonComponent
     #[LiveProp]
     public string $productId = '';
 
-    /** Quantité choisie, modifiable côté client, bornée entre 1 et le stock (PreReRender). */
+    /** Quantité choisie, modifiée côté client (contrôleur Stimulus quantity-stepper), re-bornée entre 1 et le stock (PreReRender). */
     #[LiveProp(writable: true)]
     public int $quantity = 1;
 
@@ -73,18 +73,6 @@ final class AddToCartButtonComponent
     public function clampQuantity(): void
     {
         $this->quantity = max(1, min($this->quantity, $this->getMaxQuantity()));
-    }
-
-    #[LiveAction]
-    public function increment(): void
-    {
-        $this->quantity = min($this->quantity + 1, $this->getMaxQuantity());
-    }
-
-    #[LiveAction]
-    public function decrement(): void
-    {
-        $this->quantity = max(1, $this->quantity - 1);
     }
 
     #[LiveAction]
