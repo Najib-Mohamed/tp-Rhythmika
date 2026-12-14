@@ -191,7 +191,18 @@ class Product
     }
 
     /**
-     * Initialise le stock (création, réapprovisionnement depuis l'admin ou les fixtures).
+     * Fixe le stock (saisie depuis le back-office). La contrainte PositiveOrZero de la propriété est
+     * validée par le formulaire ; les ventes passent toujours par decrementStock().
+     */
+    public function setStock(int $stock): static
+    {
+        $this->stock = $stock;
+
+        return $this;
+    }
+
+    /**
+     * Ajoute au stock (création, réapprovisionnement depuis l'admin ou les fixtures).
      */
     public function increaseStock(int $quantity): static
     {
