@@ -1,0 +1,34 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Tableau de bord{% endblock %}
+
+{% block main %}
+    <p class="lead">Bienvenue dans l'administration de Rhythmika.</p>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Produits</h5>
+                    <p class="display-6 mb-0">{{ nbProduits }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Commandes</h5>
+                    <p class="display-6 mb-0">{{ nbCommandes }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Utilisateurs</h5>
+                    <p class="display-6 mb-0">{{ nbUtilisateurs }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

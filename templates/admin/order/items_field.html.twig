@@ -1,0 +1,24 @@
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th>Quantité</th>
+            <th>Prix unitaire</th>
+            <th>Total ligne</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in entity.instance.items %}
+            <tr>
+                <td>{{ item.productName }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ (item.unitPriceInCents / 100)|number_format(2, ',', ' ') }} €</td>
+                <td>{{ (item.lineTotalInCents / 100)|number_format(2, ',', ' ') }} €</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4">Aucune ligne.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
