@@ -1,0 +1,21 @@
+# Reverse proxy TLS (Let's Encrypt automatique) devant nginx.
+# SERVER_NAME : nom de domaine public (ex. preprod.example.com). Pour un essai local : localhost (certificat interne de Caddy).
+{$SERVER_NAME} {
+	encode zstd gzip
+
+	# HSTS un an, sans preload ni includeSubDomains (à durcir seulement une fois la préproduction stable)
+	header Strict-Transport-Security "max-age=31536000"
+
+	reverse_proxy nginx:80 {
+		# Informations de requête d'origine pour Symfony (proxies de confiance : sous-réseau Docker)
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+		# Pas de fuite du serveur interne
+		header_down -Server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

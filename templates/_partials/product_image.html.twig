@@ -1,7 +1,7 @@
 {# Variables : filename (nullable), alt, image_filter (product_card par défaut), image_class (optionnel). #}
 {% set image_filter = image_filter|default('product_card') %}
 {% if filename %}
-    <img class="w-full h-full object-cover {{ image_class|default('') }}" src="{{ ('uploads/products/' ~ filename)|imagine_filter(image_filter) }}" alt="{{ alt }}" loading="lazy">
+    <img class="w-full h-full object-cover {{ image_class|default('') }}" src="{{ filename|imagine_filter(image_filter) }}" alt="{{ alt }}" loading="lazy">
 {% else %}
     <div class="w-full h-full flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant bg-light-surface-container" role="img" aria-label="{{ alt }} : image non disponible">
         <span class="material-symbols-outlined text-headline-md" aria-hidden="true">image</span>

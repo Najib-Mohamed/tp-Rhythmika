@@ -34,3 +34,17 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+
+when@prod:
+    framework:
+        # Proxy inverse (Caddy) : IP ou CIDR séparés par des virgules, ex. SYMFONY_TRUSTED_PROXIES=172.16.0.0/12.
+        # Variable absente ou vide : aucun proxy de confiance (comportement par défaut).
+        trusted_proxies: '%env(default::SYMFONY_TRUSTED_PROXIES)%'
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-prefix']
+        # Hôtes autorisés : expressions régulières, ex. SYMFONY_TRUSTED_HOSTS='^rhythmika\\.example\\.com$'.
+        trusted_hosts: '%env(default::SYMFONY_TRUSTED_HOSTS)%'
+        # Cookie de session : HTTPS uniquement, inaccessible au JavaScript, envoyé sur navigation interne.
+        session:
+            cookie_secure: true
+            cookie_httponly: true
+            cookie_samesite: lax

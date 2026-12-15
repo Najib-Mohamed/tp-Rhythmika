@@ -1,6 +1,7 @@
 # Stack Docker de développement
 
 Référence : `compose.yaml`, `docker/nginx/default.conf`, `docker/nginx/security-headers.conf`, `docker/php/Dockerfile`, `docker/php/conf.d/dev.ini`.
+Préproduction : [vps-preprod.md](vps-preprod.md) (`compose.prod.yaml`) · CI : [github-actions.md](github-actions.md).
 Retour : [README](../../README.md) · [Architecture](../architecture/overview.md)
 
 En développement, toutes les briques tournent dans des conteneurs. Toute commande Symfony, Composer ou PHPUnit s'exécute dans le conteneur `php` :
@@ -18,7 +19,7 @@ Le projet est prévu pour WSL2 (Windows 11) ; voir la section [WSL2](#wsl2-et-pe
 | Service | Image | Port hôte | Rôle |
 |---|---|---|---|
 | `nginx` | `nginx:1.27-alpine` | `127.0.0.1:8000` → 80 | Serveur HTTP, front controller `public/index.php`, sert `public/uploads/products/` |
-| `php` | build `docker/php` (`php:8.5-fpm`) | aucun (`9000` interne) | PHP-FPM, Composer, console Symfony |
+| `php` | build `docker/php/Dockerfile`, cible `dev` (`php:8.5.13-fpm-bookworm`) | aucun (`9000` interne) | PHP-FPM, Composer, console Symfony |
 | `database` | `mariadb:11.4` | aucun (`3306` interne) | Base `app` (et `app_test*` pour les tests) |
 | `phpmyadmin` | `phpmyadmin:5` | `127.0.0.1:8080` → 80 | Interface d'administration de la base |
 | `mailer` | `axllent/mailpit:v1.34.1` | `127.0.0.1:1025` (SMTP), `127.0.0.1:8025` (interface web) | Capture des emails |
@@ -31,17 +32,23 @@ Adresses de dev :
 - phpMyAdmin : `http://localhost:8080` (serveur `database`)
 - Mailpit : `http://localhost:8025`
 
-**Tous les ports publiés sont liés à `127.0.0.1`** : les services de dev ne sont pas joignables depuis le réseau local (phpMyAdmin et Mailpit n'ont pas d'authentification). Mailpit est épinglé sur `v1.34.1` (plus de `latest`) ; `mariadb:11.4`, `nginx:1.27-alpine` et `phpmyadmin:5` suivent un tag majeur/mineur, à épingler plus finement en préproduction.
+**Tous les ports publiés sont liés à `127.0.0.1`** : les services de dev ne sont pas joignables depuis le réseau local (phpMyAdmin et Mailpit n'ont pas d'authentification). Mailpit est épinglé sur `v1.34.1` (plus de `latest`) ; `mariadb:11.4`, `nginx:1.27-alpine` et `phpmyadmin:5` suivent un tag majeur/mineur en dev ; la préproduction utilise des tags au patch (`mariadb:11.4.14`, `nginx:1.27.5-alpine`, `caddy:2.11.9-alpine`).
 
 La base n'est pas publiée sur l'hôte : on passe par phpMyAdmin ou par un client exécuté dans le conteneur.
 
-### Image PHP (`docker/php/Dockerfile`)
+### Image PHP (`docker/php/Dockerfile`, multi-stage)
 
-- base `php:8.5-fpm` (la CLI affiche PHP 8.5.13 ; extensions vérifiées : `gd`, `intl`, `pdo_mysql`, `zip`, `Zend OPcache`) ;
-- paquets système : `git`, `unzip`, libs ICU, zip, PNG, JPEG, FreeType, WebP ;
-- Composer 2 copié depuis `composer:2` ;
-- `conf.d/dev.ini` : `memory_limit` 512M, `upload_max_filesize` 10M, `post_max_size` 12M, fuseau `Europe/Brussels`, OPcache avec revalidation à chaque requête ;
-- utilisateur non root `app` dont l'UID/GID suivent les arguments `HOST_UID` / `HOST_GID` (1000 par défaut).
+Le contexte de build est la **racine du projet** (`context: .`, `dockerfile: docker/php/Dockerfile`) ; `.dockerignore` (racine) exclut `vendor`, `var`, `.git`, `.env*.local`, `tests`, `docs`, `design`, `documentation-dev`, etc. Versions épinglées au patch : `php:8.5.13-fpm-bookworm`, `composer:2.11.3`.
+
+| Stade | Usage | Contenu |
+|---|---|---|
+| `base` | commun | PHP-FPM, extensions `intl`, `pdo_mysql`, `gd`, `zip`, paquets `git`/`unzip`/libs, Composer |
+| `dev` | **cible de `compose.yaml`** | `conf.d/dev.ini` (`memory_limit` 512M, uploads 10M / `post_max_size` 12M, fuseau `Europe/Brussels`, OPcache revalidé à chaque requête), utilisateur `app` aligné sur `HOST_UID` / `HOST_GID` ; le code est monté en volume |
+| `build-prod` | jetable | `composer install --no-dev --classmap-authoritative`, `importmap:install`, `tailwind:build --minify`, `asset-map:compile`, `cache:warmup` (`APP_ENV=prod`, `APP_SECRET` factice de build) |
+| `prod` | image de préproduction | résultat de `build-prod`, `conf.d/prod.ini` (`opcache.validate_timestamps=0`, préchargement, `display_errors=Off`, `expose_php=Off`, cookie de session `secure`), utilisateur `www-data`, code en lecture seule ; seuls `var/`, `public/uploads/products/`, `public/media/` et `/var/lib/php/sessions` sont inscriptibles |
+| `nginx-prod` | Nginx de préproduction | `nginx:1.27.5-alpine` + `docker/nginx/prod.conf` + `public/` de l'image (sans uploads ni media, montés en volumes) |
+
+Le comportement de dev est inchangé : `docker compose up -d --build` construit la cible `dev`. Construire la production à la main : `docker build -f docker/php/Dockerfile --target prod -t rhythmika-php:prod .`. Aucun secret n'est copié dans l'image (`.env.*.local` exclus, `APP_SECRET` factice au build).
 
 ### Nginx (`docker/nginx/default.conf`)
 
@@ -73,7 +80,7 @@ Les valeurs par défaut de dev sont dans `compose.yaml` (identifiants de dévelo
 
 `compose.yaml` injecte `DATABASE_URL` et `MAILER_DSN` dans le conteneur `php` : les variables réelles l'emportent sur `.env`.
 
-Pour la préproduction et la production, les secrets ne vont ni dans `.env` ni dans `compose.yaml` (voir l'étape 13 de `PLAN.md`).
+Pour la préproduction, les secrets vont dans `.env.prod.local` (non versionné, modèle `.env.prod.local.dist`) et `compose.prod.yaml` ne définit aucune valeur par défaut : voir [vps-preprod.md](vps-preprod.md).
 
 ---
 
@@ -226,4 +233,4 @@ Après `down -v` : relancer les migrations, les fixtures et le GRANT de la base 
 ## Points à définir
 
 - Script d'initialisation MariaDB pour les droits de `app` sur `app_test*` (agent `devops`).
-- Procédure de déploiement et de build de production : voir `docs/devops/vps-preprod.md` (à rédiger à l'étape 13).
+- Déploiement réel sur un VPS : procédure rédigée dans `vps-preprod.md`, jamais exécutée (pas de VPS pour l'instant).
