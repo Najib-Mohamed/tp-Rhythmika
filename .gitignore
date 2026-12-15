@@ -31,3 +31,13 @@
 
 ## design
 /design/*
+
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
+
+###> phpstan / php-cs-fixer ###
+/.php-cs-fixer.cache
+/var/phpstan/
+###< phpstan / php-cs-fixer ###

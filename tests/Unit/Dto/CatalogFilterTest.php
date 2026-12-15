@@ -11,18 +11,18 @@ final class CatalogFilterTest extends TestCase
 {
     public function testPrixMaxEstConvertiEnCentimesEntiers(): void
     {
-        self::assertSame(20000, (new CatalogFilter(prixMax: 200))->prixMaxEnCentimes());
-        self::assertSame(100, (new CatalogFilter(prixMax: 1))->prixMaxEnCentimes());
+        self::assertSame(20000, new CatalogFilter(prixMax: 200)->prixMaxEnCentimes());
+        self::assertSame(100, new CatalogFilter(prixMax: 1)->prixMaxEnCentimes());
     }
 
     public function testSansPrixMaxLeBudgetEstNul(): void
     {
-        self::assertNull((new CatalogFilter())->prixMaxEnCentimes());
+        self::assertNull(new CatalogFilter()->prixMaxEnCentimes());
     }
 
     public function testUneCategorieVideEquivautAAucunFiltre(): void
     {
-        self::assertNull((new CatalogFilter(categorie: ''))->categorie);
-        self::assertSame('cymbales', (new CatalogFilter(categorie: 'cymbales'))->categorie);
+        self::assertNull(new CatalogFilter(categorie: '')->categorie);
+        self::assertSame('cymbales', new CatalogFilter(categorie: 'cymbales')->categorie);
     }
 }

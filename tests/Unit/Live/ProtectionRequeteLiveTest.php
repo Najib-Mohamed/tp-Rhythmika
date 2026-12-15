@@ -20,6 +20,9 @@ use Symfony\UX\LiveComponent\EventListener\LiveComponentSubscriber;
  */
 final class ProtectionRequeteLiveTest extends TestCase
 {
+    /**
+     * @param array<string, string> $entetes
+     */
     private function requeteTraitee(array $entetes): bool
     {
         $abonne = new LiveComponentSubscriber($this->createStub(ContainerInterface::class), false);

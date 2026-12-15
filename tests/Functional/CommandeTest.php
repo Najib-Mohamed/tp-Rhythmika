@@ -16,6 +16,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -150,7 +151,9 @@ final class CommandeTest extends WebTestCase
         $client->request('POST', '/commande', ['_csrf_token' => $jeton]);
 
         self::assertResponseRedirects('/panier', 303);
-        $flashs = $client->getRequest()->getSession()->getFlashBag()->peekAll();
+        /** @var FlashBagAwareSessionInterface $session */
+        $session = $client->getRequest()->getSession();
+        $flashs = $session->getFlashBag()->peekAll();
         self::assertArrayHasKey('warning', $flashs);
         self::assertSame(['Votre panier est vide.'], $flashs['warning']);
         self::assertSame(0, $this->nombreDeCommandes());
@@ -227,7 +230,7 @@ final class CommandeTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('form[action="/commande"][method="post"]');
-        self::assertSame(1, $crawler->filter('form[action="/commande"] input[name="_csrf_token"]')->count(), 'Le formulaire doit porter un jeton CSRF.');
+        self::assertCount(1, $crawler->filter('form[action="/commande"] input[name="_csrf_token"]'), 'Le formulaire doit porter un jeton CSRF.');
         self::assertSelectorTextContains('form[action="/commande"] button', 'Commander');
     }
 }

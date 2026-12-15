@@ -24,7 +24,7 @@ final class OrderReferenceTest extends TestCase
     public function testUnFormatInvalideEstRefuse(): void
     {
         $this->expectException(\LogicException::class);
-        (new Order(Fabrique::utilisateur()))->assignReference('ABC-1');
+        new Order(Fabrique::utilisateur())->assignReference('ABC-1');
     }
 
     public function testLeNombreDArticlesEstLaSommeDesQuantites(): void

@@ -91,6 +91,7 @@ final class ComposantsPanierTest extends WebTestCase
 
         self::assertSame([$this->cle($produit) => 2], $this->panierEnSession(), 'Le produit doit être ajouté au panier en session.');
         $this->assertComponentEmitEvent($composant, 'cart:updated');
+        /** @var array{payload: array{type: string}}|null $notification */
         $notification = $composant->getDispatchedBrowserEvent($composant->render(), 'cart:notify');
         self::assertNotNull($notification, 'Une notification navigateur est attendue.');
         self::assertSame('success', $notification['payload']['type']);
@@ -115,6 +116,7 @@ final class ComposantsPanierTest extends WebTestCase
         $composant->call('add');
 
         self::assertSame([], $this->panierEnSession(), 'Rien ne doit être ajouté pour un produit en rupture.');
+        /** @var array{payload: array{type: string}}|null $notification */
         $notification = $composant->getDispatchedBrowserEvent($composant->render(), 'cart:notify');
         self::assertNotNull($notification);
         self::assertSame('error', $notification['payload']['type']);
@@ -139,6 +141,7 @@ final class ComposantsPanierTest extends WebTestCase
         $composant->call('add');
 
         self::assertSame([$this->cle($produit) => 2], $this->panierEnSession());
+        /** @var array{payload: array{type: string}}|null $notification */
         $notification = $composant->getDispatchedBrowserEvent($composant->render(), 'cart:notify');
         self::assertNotNull($notification);
         self::assertSame('warning', $notification['payload']['type']);

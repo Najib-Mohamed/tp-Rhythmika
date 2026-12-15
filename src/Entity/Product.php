@@ -68,7 +68,13 @@ class Product
 
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true, 'default' => 0])]
     #[Assert\PositiveOrZero(message: 'Le stock ne peut pas être négatif.')]
+    #[Assert\LessThanOrEqual(value: 1_000_000, message: 'Le stock ne peut pas dépasser {{ compared_value }} unités.')]
     private int $stock = 0;
+
+    /** Numéro de version (verrou optimiste) : incrémenté par Doctrine à chaque mise à jour de la ligne. */
+    #[ORM\Version]
+    #[ORM\Column(type: Types::INTEGER, options: ['default' => 1])]
+    private int $version = 1;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imageFilename = null;
@@ -76,9 +82,15 @@ class Product
     #[Vich\UploadableField(mapping: 'products', fileNameProperty: 'imageFilename')]
     #[Assert\Image(
         maxSize: '2M',
+        maxWidth: 4000,
+        maxHeight: 4000,
+        maxPixels: 16_000_000,
         mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
         maxSizeMessage: 'L\'image ne doit pas dépasser {{ limit }} {{ suffix }}.',
         mimeTypesMessage: 'Formats acceptés : JPEG, PNG ou WebP.',
+        maxWidthMessage: 'La largeur de l\'image ne doit pas dépasser {{ max_width }} px (actuellement {{ width }} px).',
+        maxHeightMessage: 'La hauteur de l\'image ne doit pas dépasser {{ max_height }} px (actuellement {{ height }} px).',
+        maxPixelsMessage: 'L\'image ne doit pas dépasser {{ max_pixels }} pixels (actuellement {{ pixels }}).',
     )]
     private ?File $imageFile = null;
 
@@ -185,6 +197,11 @@ class Product
         return $this;
     }
 
+    public function getVersion(): int
+    {
+        return $this->version;
+    }
+
     public function getStock(): int
     {
         return $this->stock;
@@ -215,6 +232,7 @@ class Product
     }
 
     /**
+     * @throws \InvalidArgumentException  si la quantité n'est pas strictement positive
      * @throws InsufficientStockException si le stock disponible est insuffisant
      */
     public function decrementStock(int $quantity): static

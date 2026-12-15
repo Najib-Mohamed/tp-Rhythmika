@@ -16,6 +16,7 @@ use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -27,6 +28,7 @@ final class FakePaymentController extends AbstractController
 {
     public function __construct(
         private readonly PaymentGatewayInterface $gateway,
+        private readonly RateLimiterFactoryInterface $paymentLimiter,
     ) {
     }
 
@@ -51,6 +53,14 @@ final class FakePaymentController extends AbstractController
             return $redirect;
         }
 
+        // Limite de débit par utilisateur, uniquement sur les soumissions (l'affichage n'est pas compté).
+        $limit = $this->paymentLimiter->create($this->getUser()?->getUserIdentifier() ?? (string) $request->getClientIp())->consume();
+        if (!$limit->isAccepted()) {
+            $this->addFlash('warning', 'Trop de tentatives de paiement : patientez quelques instants avant de réessayer.');
+
+            return $this->redirectToRoute('app_payment', ['id' => $order->getId()], Response::HTTP_SEE_OTHER);
+        }
+
         // Vérification explicite : #[IsCsrfTokenValid] redirigerait vers /connexion.
         if (!$this->isCsrfTokenValid(self::csrfTokenId($order, $outcome), $request->getPayload()->getString('_csrf_token'))) {
             $this->addFlash('warning', 'Votre session a expiré, merci de relancer le paiement.');
@@ -63,7 +73,10 @@ final class FakePaymentController extends AbstractController
         } catch (PaymentException $e) {
             $this->addFlash('error', $e->getMessage());
 
-            return $this->redirectToRoute('app_order_show', ['id' => $order->getId()], Response::HTTP_SEE_OTHER);
+            // Commande obsolète (produit désactivé, prix modifié) : retour au panier, qui recréera la commande.
+            return $e->isBackToCart()
+                ? $this->redirectToRoute('app_cart', [], Response::HTTP_SEE_OTHER)
+                : $this->redirectToRoute('app_order_show', ['id' => $order->getId()], Response::HTTP_SEE_OTHER);
         }
 
         return match ($outcome) {

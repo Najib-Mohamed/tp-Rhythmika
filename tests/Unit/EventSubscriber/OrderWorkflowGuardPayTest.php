@@ -20,7 +20,7 @@ final class OrderWorkflowGuardPayTest extends TestCase
     {
         $commande->setMarking(OrderStatus::PendingPayment);
         $event = new GuardEvent($commande, new Marking(['pending_payment' => 1]), new Transition('pay', 'pending_payment', 'paid'));
-        (new OrderWorkflowGuardSubscriber())->onGuardPay($event);
+        new OrderWorkflowGuardSubscriber()->onGuardPay($event);
 
         return $event;
     }
@@ -72,5 +72,61 @@ final class OrderWorkflowGuardPayTest extends TestCase
         $commande->addItem(Fabrique::produit('C', 1000, 9, 'c'), 1);
 
         self::assertCount(2, $this->codes($this->evenement($commande)));
+    }
+
+    public function testUnProduitDesactiveBloqueAvecLeCodeProductInactive(): void
+    {
+        $commande = new Order(Fabrique::utilisateur());
+        $produit = Fabrique::produit('A', 1000, 5);
+        $commande->addItem($produit, 1);
+        $produit->setIsActive(false);
+
+        $event = $this->evenement($commande);
+
+        self::assertTrue($event->isBlocked(), 'Un produit désactivé doit bloquer le paiement.');
+        self::assertSame(['product_inactive'], $this->codes($event));
+    }
+
+    public function testUnPrixModifieBloqueAvecLeCodePriceChanged(): void
+    {
+        $commande = new Order(Fabrique::utilisateur());
+        $produit = Fabrique::produit('A', 1000, 5);
+        $commande->addItem($produit, 1);
+        $produit->setPriceInCents(1001);
+
+        $event = $this->evenement($commande);
+
+        self::assertTrue($event->isBlocked(), 'Un prix différent de celui de la ligne doit bloquer le paiement.');
+        self::assertSame(['price_changed'], $this->codes($event));
+    }
+
+    public function testUnPrixBaisseBloqueAussi(): void
+    {
+        $commande = new Order(Fabrique::utilisateur());
+        $produit = Fabrique::produit('A', 1000, 5);
+        $commande->addItem($produit, 1);
+        $produit->setPriceInCents(999);
+
+        self::assertSame(['price_changed'], $this->codes($this->evenement($commande)), 'Toute variation de prix (même à la baisse) bloque.');
+    }
+
+    public function testUnProduitDesactiveEtDePrixModifieNeProduitQueLeBlocageInactif(): void
+    {
+        $commande = new Order(Fabrique::utilisateur());
+        $produit = Fabrique::produit('A', 1000, 5);
+        $commande->addItem($produit, 1);
+        $produit->setIsActive(false)->setPriceInCents(2000);
+
+        self::assertSame(['product_inactive'], $this->codes($this->evenement($commande)), 'Un seul blocage par ligne, le plus prioritaire.');
+    }
+
+    public function testUnPrixRevenuALaValeurDeLaLigneNeBloquePas(): void
+    {
+        $commande = new Order(Fabrique::utilisateur());
+        $produit = Fabrique::produit('A', 1000, 5);
+        $commande->addItem($produit, 1);
+        $produit->setPriceInCents(1500)->setPriceInCents(1000);
+
+        self::assertFalse($this->evenement($commande)->isBlocked(), 'Prix revenu à la valeur de la ligne : paiement possible.');
     }
 }

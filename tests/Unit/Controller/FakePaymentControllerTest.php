@@ -13,12 +13,13 @@ use App\Tests\Unit\Entity\Fabrique;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 final class FakePaymentControllerTest extends TestCase
 {
     private function controleurAvecPasserelleReelle(): FakePaymentController
     {
-        return new FakePaymentController($this->createStub(PaymentGatewayInterface::class));
+        return new FakePaymentController($this->createStub(PaymentGatewayInterface::class), $this->createStub(RateLimiterFactoryInterface::class));
     }
 
     public function testLaPageFactiveEstIntrouvableSiLaPasserelleActiveNEstPasFactice(): void
@@ -31,7 +32,7 @@ final class FakePaymentControllerTest extends TestCase
     public function testLeTraitementFactifEstIntrouvableSiLaPasserelleActiveNEstPasFactice(): void
     {
         // Service final : instance sans constructeur ; toute utilisation ferait échouer le test (propriétés non initialisées).
-        $paiement = (new \ReflectionClass(PaymentService::class))->newInstanceWithoutConstructor();
+        $paiement = new \ReflectionClass(PaymentService::class)->newInstanceWithoutConstructor();
 
         $this->expectException(NotFoundHttpException::class);
 

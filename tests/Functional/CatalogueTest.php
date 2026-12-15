@@ -155,7 +155,7 @@ final class CatalogueTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Caisse claire 14 pouces');
-        $prixAttendu = (new PriceFormatter())->format(129900);
+        $prixAttendu = new PriceFormatter()->format(129900);
         self::assertStringContainsString($prixAttendu, (string) $client->getResponse()->getContent(), 'Le prix doit être affiché formaté depuis les centimes.');
     }
 
@@ -172,7 +172,7 @@ final class CatalogueTest extends WebTestCase
     public function testFicheProduitUuidInconnuRepond404(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/produit/'.(new UuidV7())->toRfc4122());
+        $client->request('GET', '/produit/'.new UuidV7()->toRfc4122());
 
         self::assertResponseStatusCodeSame(404, 'Un UUID inconnu doit répondre 404.');
     }

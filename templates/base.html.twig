@@ -3,6 +3,8 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        {# Nonce lu par Turbo pour la barre de progression (style inline injecté dynamiquement). #}
+        <meta name="csp-nonce" content="{{ csp_nonce('style') }}">
         <title>{% block title %}Rhythmika{% endblock %} | Rhythmika</title>
         <meta name="description" content="{% block meta_description %}Rhythmika, boutique de percussions pour passionnés et débutants.{% endblock %}">
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🥁</text></svg>">
@@ -10,10 +12,14 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter+Tight:wght@400;500;600;700&amp;family=Outfit:wght@700;800&amp;display=swap" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+        {# CSS chargés par <link> et non importés depuis le JS : un import CSS deviendrait un module
+           « data:application/javascript, » bloqué par la CSP et casserait tout l'importmap. #}
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        <link rel="stylesheet" href="{{ asset('@symfony/ux-live-component/live.min.css') }}">
         {% block stylesheets %}{% endblock %}
 
         {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
+            {% block importmap %}{{ importmap('app', {nonce: csp_nonce('script')}) }}{% endblock %}
         {% endblock %}
     </head>
     <body class="bg-light-surface text-light-on-surface font-body antialiased {% block body_class %}{% endblock %}">

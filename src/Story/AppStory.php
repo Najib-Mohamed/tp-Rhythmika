@@ -17,8 +17,8 @@ use App\Service\OrderReferenceGenerator;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\String\Slugger\AsciiSlugger;
-use Zenstruck\Foundry\Attribute\AsFixture;
 use Symfony\Component\Workflow\WorkflowInterface;
+use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
 
 /**

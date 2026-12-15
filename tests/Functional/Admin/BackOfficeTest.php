@@ -16,6 +16,8 @@ use App\Factory\UserFactory;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Field\ChoiceFormField;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -47,7 +49,15 @@ final class BackOfficeTest extends WebTestCase
         return $client;
     }
 
-    /** Relit une entité depuis la base (efface l'identity map). */
+    /**
+     * Relit une entité depuis la base (efface l'identity map).
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $classe
+     *
+     * @return T
+     */
     private function relire(string $classe, object $entite): object
     {
         $this->em()->clear();
@@ -55,6 +65,9 @@ final class BackOfficeTest extends WebTestCase
         return $this->em()->find($classe, $entite->getId());
     }
 
+    /**
+     * @param list<string> $transitions
+     */
     private function commande(array $transitions, string $reference = 'RHY-2026-000001', string $nomProduit = 'Djembé test'): Order
     {
         $produit = ProductFactory::createOne(['category' => CategoryFactory::createOne(), 'name' => $nomProduit, 'priceInCents' => 9_900, 'stock' => 10, 'imageFilename' => null]);
@@ -70,7 +83,10 @@ final class BackOfficeTest extends WebTestCase
     /** @return list<string> messages flash d'un type donné de la dernière requête. */
     private function flashes(KernelBrowser $client, string $type): array
     {
-        return $client->getRequest()->getSession()->getFlashBag()->peek($type);
+        /** @var FlashBagAwareSessionInterface $session */
+        $session = $client->getRequest()->getSession();
+
+        return $session->getFlashBag()->peek($type);
     }
 
     // --- Accès ---
@@ -159,7 +175,7 @@ final class BackOfficeTest extends WebTestCase
         self::assertGreaterThan(0, $crawler->filter('form[action$="/expedier"] input[name="_token"]')->count(), 'Le bouton Expédier doit être présent sur une commande payée.');
 
         $crawler = $client->request('GET', '/admin/order/'.$enAttente->getId()->toRfc4122());
-        self::assertSame(0, $crawler->filter('form[action$="/expedier"]')->count(), 'Pas de bouton Expédier sur une commande en attente.');
+        self::assertCount(0, $crawler->filter('form[action$="/expedier"]'), 'Pas de bouton Expédier sur une commande en attente.');
         self::assertGreaterThan(0, $crawler->filter('form[action$="/annuler"]')->count(), 'Annuler doit être proposé sur une commande en attente.');
     }
 
@@ -306,7 +322,9 @@ final class BackOfficeTest extends WebTestCase
 
         $crawler = $client->request('GET', '/admin/user/'.$admin->getId()->toRfc4122().'/edit');
         $formulaire = $crawler->filter('form[name="User"]')->form();
-        $formulaire['User[roles]']->setValue([]);
+        /** @var ChoiceFormField $roles */
+        $roles = $formulaire['User[roles]'];
+        $roles->select([]);
         $client->submit($formulaire);
 
         self::assertContains('ROLE_ADMIN', $this->relire(User::class, $admin)->getRoles(), 'L\'admin doit conserver son rôle.');
@@ -320,7 +338,9 @@ final class BackOfficeTest extends WebTestCase
 
         $crawler = $client->request('GET', '/admin/user/'.$autre->getId()->toRfc4122().'/edit');
         $formulaire = $crawler->filter('form[name="User"]')->form();
-        $formulaire['User[roles]']->setValue([]);
+        /** @var ChoiceFormField $roles */
+        $roles = $formulaire['User[roles]'];
+        $roles->select([]);
         $client->submit($formulaire);
 
         self::assertNotContains('ROLE_ADMIN', $this->relire(User::class, $autre)->getRoles(), 'L\'autre admin doit être rétrogradé.');

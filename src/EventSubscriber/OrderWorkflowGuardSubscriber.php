@@ -53,7 +53,8 @@ final class OrderWorkflowGuardSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * Le paiement n'est possible que si chaque produit existe encore et dispose d'un stock suffisant.
+     * Le paiement n'est possible que si chaque produit existe encore, est toujours actif, a conservé son prix
+     * (celui de la ligne de commande) et dispose d'un stock suffisant.
      * Les produits doivent avoir été verrouillés et rafraîchis avant l'appel (voir PaymentService).
      */
     public function onGuardPay(GuardEvent $event): void
@@ -67,6 +68,10 @@ final class OrderWorkflowGuardSubscriber implements EventSubscriberInterface
             $product = $item->getProduct();
             if (null === $product) {
                 $event->addTransitionBlocker(new TransitionBlocker(\sprintf('« %s » n\'est plus disponible.', $item->getProductName()), 'product_removed'));
+            } elseif (!$product->isActive()) {
+                $event->addTransitionBlocker(new TransitionBlocker(\sprintf('« %s » n\'est plus disponible à la vente : retournez au panier pour mettre à jour votre commande.', $item->getProductName()), 'product_inactive'));
+            } elseif ($product->getPriceInCents() !== $item->getUnitPriceInCents()) {
+                $event->addTransitionBlocker(new TransitionBlocker(\sprintf('Le prix de « %s » a changé : retournez au panier pour mettre à jour votre commande.', $item->getProductName()), 'price_changed'));
             } elseif ($product->getStock() < $item->getQuantity()) {
                 $event->addTransitionBlocker(new TransitionBlocker(\sprintf('Stock insuffisant pour « %s » : le paiement n\'a pas été effectué.', $item->getProductName()), 'insufficient_stock'));
             }

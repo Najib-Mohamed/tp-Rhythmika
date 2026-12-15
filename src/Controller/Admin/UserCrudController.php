@@ -15,8 +15,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
@@ -31,6 +33,7 @@ final class UserCrudController extends AbstractCrudController
     public function __construct(
         private readonly Security $security,
         private readonly RequestStack $requestStack,
+        private readonly LoggerInterface $adminLogger,
     ) {
     }
 
@@ -59,6 +62,11 @@ final class UserCrudController extends AbstractCrudController
      */
     public function updateEntity(EntityManagerInterface $entityManager, object $entityInstance): void
     {
+        // Rôles persistés avant la modification, pour le journal d'audit.
+        $rolesAvant = $entityInstance instanceof User
+            ? ($entityManager->getUnitOfWork()->getOriginalEntityData($entityInstance)['roles'] ?? [])
+            : [];
+
         $courant = $this->security->getUser();
         if ($entityInstance instanceof User
             && $courant instanceof User
@@ -66,10 +74,31 @@ final class UserCrudController extends AbstractCrudController
             && !\in_array('ROLE_ADMIN', $entityInstance->getRoles(), true)
         ) {
             $entityInstance->setRoles(['ROLE_ADMIN']);
-            $this->requestStack->getSession()->getFlashBag()->add('warning', 'Vous ne pouvez pas retirer votre propre rôle administrateur : il a été conservé.');
+            /** @var FlashBagAwareSessionInterface $session */
+            $session = $this->requestStack->getSession();
+            $session->getFlashBag()->add('warning', 'Vous ne pouvez pas retirer votre propre rôle administrateur : il a été conservé.');
         }
 
         parent::updateEntity($entityManager, $entityInstance);
+
+        if ($entityInstance instanceof User) {
+            $rolesApres = $entityInstance->getRoles();
+            // getRoles() ajoute ROLE_USER : on compare les rôles effectifs.
+            $avant = array_values(array_unique([...(\is_array($rolesAvant) ? $rolesAvant : []), 'ROLE_USER']));
+            sort($avant);
+            $apres = $rolesApres;
+            sort($apres);
+            if ($avant !== $apres) {
+                $this->adminLogger->info('Rôles d\'un utilisateur modifiés depuis le back-office.', [
+                    'admin' => $courant instanceof User ? $courant->getUserIdentifier() : null,
+                    'cible' => $entityInstance->getUserIdentifier(),
+                    'cible_id' => $entityInstance->getId()->toRfc4122(),
+                    'roles_avant' => $avant,
+                    'roles_apres' => $apres,
+                    'action' => \in_array('ROLE_ADMIN', $apres, true) ? 'promotion' : 'retrogradation',
+                ]);
+            }
+        }
     }
 
     public function configureFields(string $pageName): iterable

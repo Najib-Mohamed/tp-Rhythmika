@@ -28,6 +28,6 @@ final class OrderReferenceGeneratorTest extends TestCase
         $connection->method('isTransactionActive')->willReturn(false);
 
         $this->expectException(\LogicException::class);
-        (new OrderReferenceGenerator($connection, new MockClock()))->next();
+        new OrderReferenceGenerator($connection, new MockClock())->next();
     }
 }

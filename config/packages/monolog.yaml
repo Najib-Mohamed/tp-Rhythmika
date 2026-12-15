@@ -1,6 +1,14 @@
 monolog:
     channels: # To see all channels, run bin/console debug:autowiring logger
         - deprecation # Deprecations are logged in the dedicated "deprecation" channel when it exists
+        - admin # Journal d'audit des actions du back-office (transitions de commande, changements de rôle)
+    handlers:
+        admin:
+            type: stream
+            path: "%kernel.logs_dir%/admin_%kernel.environment%.log"
+            level: info
+            channels: [admin]
+            bubble: false
 
 when@dev:
     monolog:

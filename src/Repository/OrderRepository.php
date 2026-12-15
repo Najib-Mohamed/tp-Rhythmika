@@ -7,8 +7,8 @@ namespace App\Repository;
 use App\Entity\Order;
 use App\Entity\User;
 use App\Enum\OrderStatus;
-use Doctrine\DBAL\LockMode;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\Query;
 use Doctrine\Persistence\ManagerRegistry;
 

@@ -8,6 +8,8 @@ use App\Entity\Order;
 use App\Exception\OrderTransitionException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Workflow\WorkflowInterface;
 
@@ -24,6 +26,8 @@ final class OrderAdminTransitioner
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly Security $security,
+        private readonly LoggerInterface $adminLogger,
         #[Target('order_process')]
         private readonly WorkflowInterface $orderProcess,
     ) {
@@ -77,13 +81,23 @@ final class OrderAdminTransitioner
             if (!$this->orderProcess->can($order, $transition)) {
                 $reason = $blockers->isEmpty()
                     ? \sprintf('la commande est à l\'état « %s ».', $order->getMarking()->label())
-                    : $blockers->getIterator()->current()->getMessage();
+                    : [...$blockers][0]->getMessage();
 
                 throw OrderTransitionException::blocked($label, $reason);
             }
 
+            $from = $order->getMarking();
             $this->orderProcess->apply($order, $transition, ['source' => 'admin']);
             $this->entityManager->flush();
+
+            $this->adminLogger->info('Transition de commande appliquée depuis le back-office.', [
+                'admin' => $this->security->getUser()?->getUserIdentifier(),
+                'order' => $order->getReference(),
+                'order_id' => $order->getId()->toRfc4122(),
+                'transition' => $transition,
+                'from' => $from->value,
+                'to' => $order->getMarking()->value,
+            ]);
         });
     }
 }
