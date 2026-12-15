@@ -111,6 +111,18 @@ final class PaiementFactifTest extends WebTestCase
         }
     }
 
+    public function testLaPageDePaiementIndiqueQueLaBoutiqueEstUneDemonstration(): void
+    {
+        $client = static::createClient();
+        $proprietaire = UserFactory::createOne();
+        $commande = $this->commandeEnAttente($proprietaire, [[$this->produit(), 1]]);
+        $client->loginUser($proprietaire);
+
+        $client->request('GET', '/paiement/'.$commande->getId()->toRfc4122());
+
+        self::assertSelectorTextContains('[role="note"]', 'Boutique de démonstration : aucun paiement réel');
+    }
+
     public function testSimulerSuccesPayeLaCommande(): void
     {
         $client = static::createClient();

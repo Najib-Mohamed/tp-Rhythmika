@@ -1,6 +1,10 @@
 liip_imagine:
     driver: gd
 
+    # Extension Twig « lazy » : l'ancienne extension est dépréciée depuis liip/imagine-bundle 2.7.
+    twig:
+        mode: lazy
+
     # Les originaux sont servis depuis public/ ; les miniatures sont générées dans public/media/cache/
     resolvers:
         default:
@@ -11,7 +15,8 @@ liip_imagine:
     loaders:
         default:
             filesystem:
-                data_root: '%kernel.project_dir%/public'
+                # Seul le dossier des uploads produits est lisible : les chemins sont relatifs à ce dossier.
+                data_root: '%kernel.project_dir%/public/uploads/products'
 
     filter_sets:
         product_thumb:

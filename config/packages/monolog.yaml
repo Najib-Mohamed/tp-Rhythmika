@@ -40,6 +40,14 @@ when@test:
 when@prod:
     monolog:
         handlers:
+            # Journal d'audit du back-office : stderr en JSON (collecté par Docker), pas de fichier dans l'image.
+            admin:
+                type: stream
+                path: php://stderr
+                level: info
+                channels: [admin]
+                bubble: false
+                formatter: monolog.formatter.json
             main:
                 type: fingers_crossed
                 action_level: error

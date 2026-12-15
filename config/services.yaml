@@ -23,3 +23,18 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+# Production : Foundry et les fixtures sont des dépendances de développement (absentes après `composer install --no-dev`).
+# Leurs classes ne doivent donc pas être chargées automatiquement.
+when@prod:
+    services:
+        _defaults:
+            autowire: true
+            autoconfigure: true
+
+        App\:
+            resource: '../src/'
+            exclude:
+                - '../src/Factory/'
+                - '../src/Story/'
+                - '../src/DataFixtures/'

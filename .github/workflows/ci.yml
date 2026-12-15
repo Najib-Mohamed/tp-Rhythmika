@@ -1,0 +1,199 @@
+# Intégration continue = environnement de préproduction : qualité + tests + migrations sur base éphémère,
+# puis vérification que l'image de production se construit.
+# Aucun secret GitHub n'est utilisé : les identifiants ci-dessous sont jetables (base détruite en fin de job).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Principe du moindre privilège : lecture seule du dépôt, aucun autre droit.
+permissions:
+  contents: read
+
+# Un nouveau push sur la même branche annule l'exécution précédente.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualite-tests:
+    name: Qualité, migrations et tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    services:
+      database:
+        image: mariadb:11.4.14
+        # Identifiants JETABLES de la base éphémère du service (jamais réutilisés ailleurs).
+        env:
+          MARIADB_ROOT_PASSWORD: ci_root_password_jetable
+          MARIADB_DATABASE: app
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+          --health-start-period=30s
+
+    env:
+      APP_ENV: dev
+      # Le suffixe _test est ajouté par Doctrine en environnement test (base app_test).
+      DATABASE_URL: mysql://root:ci_root_password_jetable@127.0.0.1:3306/app?serverVersion=11.4.0-MariaDB&charset=utf8mb4
+      MAILER_DSN: null://null
+
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      # shivammathur/setup-php 2.40.0
+      - name: PHP 8.5
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_mysql, gd, zip, mbstring, ctype, iconv
+          tools: composer:v2
+          coverage: none
+          ini-values: memory_limit=1G
+
+      - name: Chemin du cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      # actions/cache v6.1.0
+      - name: Cache Composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Valider composer.json et composer.lock
+        run: composer validate --strict
+
+      # Les scripts automatiques de Composer exécutent cache:clear, assets:install et importmap:install.
+      - name: Installer les dépendances
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Audit des dépendances (failles connues)
+        run: composer audit
+
+      # PHPStan lit le conteneur compilé de l'environnement dev.
+      - name: Réchauffer le cache dev
+        run: php bin/console cache:warmup --env=dev
+
+      - name: Lint du conteneur, de Twig et du YAML
+        run: |
+          php bin/console lint:container
+          php bin/console lint:twig templates/
+          php bin/console lint:yaml config/
+
+      - name: Style de code (PHP-CS-Fixer, sans modification)
+        run: composer cs
+
+      - name: Analyse statique (PHPStan)
+        run: composer phpstan
+
+      - name: Base de test et migrations
+        run: |
+          php bin/console doctrine:database:create --env=test --if-not-exists
+          php bin/console doctrine:migrations:migrate -n --env=test
+          php bin/console doctrine:schema:validate --env=test
+
+      # Le binaire Tailwind (téléchargé par le bundle) est mis en cache ; le CSS est reconstruit à chaque fois.
+      # actions/cache v6.1.0
+      - name: Cache du binaire Tailwind
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: var/tailwind
+          key: tailwind-${{ runner.os }}-${{ hashFiles('config/packages/symfonycasts_tailwind.yaml') }}
+
+      - name: Construire le CSS Tailwind (nécessaire aux tests fonctionnels)
+        run: php bin/console tailwind:build
+
+      - name: Tests (PHPUnit)
+        run: php bin/phpunit
+
+  build-prod:
+    name: Build de production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    env:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      # Valeur factice : sert uniquement à démarrer le noyau pendant le build, aucun secret.
+      APP_SECRET: ci-build-only-not-a-secret
+
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      # shivammathur/setup-php 2.40.0
+      - name: PHP 8.5
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_mysql, gd, zip, mbstring, ctype, iconv
+          tools: composer:v2
+          coverage: none
+
+      - name: Chemin du cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      # actions/cache v6.1.0
+      - name: Cache Composer
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Dépendances de production
+        run: composer install --no-dev --classmap-authoritative --no-interaction --prefer-dist
+
+      - name: Cache du noyau en production
+        run: php bin/console cache:warmup
+
+      - name: Lint du conteneur en production
+        run: php bin/console lint:container --env=prod
+
+      - name: Assets (Tailwind minifié, AssetMapper)
+        run: |
+          php bin/console tailwind:build --minify
+          php bin/console asset-map:compile
+
+      # Image construite seulement pour vérifier le build : ni push, ni secret.
+      - name: Construire l'image PHP de production
+        run: docker build -f docker/php/Dockerfile --target prod -t rhythmika-php:ci .
+
+      - name: Construire l'image Nginx de production
+        run: docker build -f docker/php/Dockerfile --target nginx-prod -t rhythmika-nginx:ci .
+
+      - name: Valider la composition de production (valeurs factices)
+        run: |
+          cat > "$RUNNER_TEMP/prod.env" <<'ENV'
+          APP_SECRET=ci-not-a-secret
+          SERVER_NAME=ci.example.test
+          DB_NAME=app
+          DB_USER=app
+          DB_PASSWORD=ci-not-a-secret
+          DB_ROOT_PASSWORD=ci-not-a-secret
+          MAILER_FROM=no-reply@ci.example.test
+          ENV
+          cp "$RUNNER_TEMP/prod.env" .env.prod.local
+          docker compose --env-file .env.prod.local -f compose.prod.yaml config --quiet
+          rm -f .env.prod.local
+
+      - name: Valider le Caddyfile
+        run: >-
+          docker run --rm -e SERVER_NAME=ci.example.test
+          -v "$PWD/docker/caddy:/etc/caddy:ro"
+          caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile

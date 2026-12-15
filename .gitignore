@@ -41,3 +41,6 @@
 /.php-cs-fixer.cache
 /var/phpstan/
 ###< phpstan / php-cs-fixer ###
+
+# Secrets de préproduction / production (le modèle .env.prod.local.dist est versionné)
+/.env.prod.local

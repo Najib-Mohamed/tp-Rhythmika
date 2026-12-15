@@ -1,12 +1,17 @@
+# Contexte de build Docker (racine du projet). Les Dockerfile ne copient que ce dont ils ont besoin ;
+# ce fichier évite surtout d'envoyer au démon des dossiers volumineux ou sensibles.
+
 # VCS et outillage
 .git
 .gitattributes
 .gitignore
+.github
 .idea
 .claude
 documentation-dev
+design
 
-# Secrets et environnement local
+# Secrets et environnement local (jamais dans une image)
 .env.local
 .env.local.php
 .env.*.local
@@ -16,12 +21,22 @@ documentation-dev
 vendor
 var
 node_modules
+assets/vendor
 public/bundles
 public/assets
-public/uploads
 public/media
 .phpunit.cache
+.php-cs-fixer.cache
 
-# Documentation de travail
+# Tests, qualité et documentation : inutiles dans l'image
+tests
+docs
+phpunit.dist.xml
+phpstan.dist.neon
+.php-cs-fixer.dist.php
 *.md
 !README.md
+
+# Uploads : seules les images de démo versionnées sont conservées
+public/uploads/products/*
+!public/uploads/products/demo-*.jpg

@@ -1,0 +1,143 @@
+# Pile de préproduction (VPS). Voir docs/devops/vps-preprod.md.
+#
+# Toujours appeler Compose avec le fichier de secrets explicite (il sert à la fois à l'interpolation
+# ${...} de ce fichier et à l'environnement du conteneur php) :
+#   docker compose --env-file .env.prod.local -f compose.prod.yaml <commande>
+#
+# Aucun mot de passe par défaut : une variable absente fait échouer `config` / `up`.
+# Seul `caddy` publie des ports (80/443). Base de données, phpMyAdmin (absent) et Mailpit ne sont jamais exposés.
+name: ${COMPOSE_PROJECT_NAME:-rhythmika-prod}
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "${CADDY_HTTP_PORT:-80}:80"
+      - "${CADDY_HTTPS_PORT:-443}:443"
+    environment:
+      SERVER_NAME: ${SERVER_NAME:?SERVER_NAME est obligatoire (nom de domaine public)}
+    volumes:
+      - ./docker/caddy:/etc/caddy:ro  # dossier et non fichier : git pull remplace l inode d un fichier monte
+      - caddy_data:/data      # certificats Let's Encrypt : à conserver (limites de débit ACME)
+      - caddy_config:/config
+    depends_on:
+      nginx:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:2019/config/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      - app
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: nginx-prod
+    image: rhythmika-nginx:prod
+    # Pas de ports publiés : joignable seulement par Caddy sur le réseau interne
+    volumes:
+      - uploads:/var/www/html/public/uploads/products:ro
+      - media:/var/www/html/public/media:ro
+    depends_on:
+      php:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      - app
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: prod
+    image: rhythmika-php:prod
+    env_file:
+      - .env.prod.local
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "0"
+      APP_SECRET: ${APP_SECRET:?APP_SECRET est obligatoire}
+      DATABASE_URL: "mysql://${DB_USER:?}:${DB_PASSWORD:?}@database:3306/${DB_NAME:?}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
+      MAILER_DSN: "smtp://mailer:1025"
+      MAILER_FROM: ${MAILER_FROM:?MAILER_FROM est obligatoire}
+      DEFAULT_URI: "https://${SERVER_NAME:?}"
+      # Proxies de confiance : le sous-réseau Docker ci-dessous (caddy et nginx y sont seuls à relayer les requêtes)
+      SYMFONY_TRUSTED_PROXIES: "172.30.250.0/24"
+      SYMFONY_TRUSTED_HOSTS: '^${SERVER_NAME:?}$$'
+    volumes:
+      - uploads:/var/www/html/public/uploads/products
+      - media:/var/www/html/public/media
+      - sessions:/var/lib/php/sessions
+    depends_on:
+      database:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    networks:
+      - app
+
+  database:
+    image: mariadb:11.4.14
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD est obligatoire}
+      MARIADB_DATABASE: ${DB_NAME:?}
+      MARIADB_USER: ${DB_USER:?}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
+    # Aucun port publié
+    volumes:
+      - database_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      - app
+
+  mailer:
+    image: axllent/mailpit:v1.34.1
+    # AUCUN port publié (l'interface web de Mailpit n'a pas d'authentification).
+    # Accès par tunnel SSH vers l'adresse fixe du conteneur :
+    #   ssh -L 8025:172.30.250.10:8025 utilisateur@serveur   puis http://localhost:8025
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      app:
+        ipv4_address: 172.30.250.10
+
+networks:
+  app:
+    ipam:
+      config:
+        - subnet: 172.30.250.0/24
+
+volumes:
+  database_data:
+  uploads:
+  media:
+  sessions:
+  caddy_data:
+  caddy_config:

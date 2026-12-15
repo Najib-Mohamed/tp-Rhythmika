@@ -1,0 +1,408 @@
+{
+    "categories": [
+        {
+            "key": "acoustiques",
+            "name": "Batteries acoustiques",
+            "description": "Kits complets et fûts seuls en érable, bouleau ou peuplier, pour la scène comme pour le studio.",
+            "image": "demo-batteries-acoustiques.jpg"
+        },
+        {
+            "key": "electroniques",
+            "name": "Batteries électroniques",
+            "description": "Kits électroniques à pads maillés : pratique silencieuse, sons variés et connectivité USB/MIDI.",
+            "image": "demo-batteries-electroniques.jpg"
+        },
+        {
+            "key": "cymbales",
+            "name": "Cymbales",
+            "description": "Hi-hats, crashs, rides et effets des grandes manufactures, du son brillant au son sombre.",
+            "image": "demo-cymbales.jpg"
+        },
+        {
+            "key": "caisses",
+            "name": "Caisses claires",
+            "description": "Caisses claires en bois ou en métal : attaque franche, snares réglables et sensibilité de jeu.",
+            "image": "demo-caisses-claires.jpg"
+        },
+        {
+            "key": "mains",
+            "name": "Percussions à main",
+            "description": "Cajóns, djembés, congas, bongos et petites percussions pour jouer sans baguettes.",
+            "image": "demo-percussions-a-main.jpg"
+        },
+        {
+            "key": "orchestre",
+            "name": "Percussions d'orchestre et mallets",
+            "description": "Xylophones, glockenspiels, timbales et claviers à lames pour l'orchestre et l'enseignement.",
+            "image": "demo-percussions-orchestre.jpg"
+        },
+        {
+            "key": "accessoires",
+            "name": "Baguettes et accessoires",
+            "description": "Baguettes, balais, pédales, sièges, peaux et accastillage pour entretenir et équiper votre kit.",
+            "image": "demo-baguettes-accessoires.jpg"
+        }
+    ],
+    "products": [
+        {
+            "category": "acoustiques",
+            "brand": "Pearl",
+            "name": "Roadshow 5 fûts Initiation",
+            "description": "Kit complet pour débuter : fûts en peuplier, hardware et cymbales Sabian inclus. Idéal pour un premier apprentissage.",
+            "priceInCents": 64900,
+            "stock": 12,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "acoustiques",
+            "brand": "Tama",
+            "name": "Imperialstar 5 fûts Hairline Black",
+            "description": "Kit polyvalent en peuplier avec finition noire hairline et hardware robuste. Livré avec cymbales.",
+            "priceInCents": 89900,
+            "stock": 6,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "acoustiques",
+            "brand": "Yamaha",
+            "name": "Stage Custom Birch 5 fûts",
+            "description": "Fûts 100 % bouleau au son chaud et défini, apprécié des batteurs de scène et de studio.",
+            "priceInCents": 129900,
+            "stock": 4,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "acoustiques",
+            "brand": "Pearl",
+            "name": "Masters Maple Complete 4 fûts",
+            "description": "Fûts en érable à la résonance riche, finition laquée de qualité professionnelle.",
+            "priceInCents": 249900,
+            "stock": 2,
+            "level": "advanced",
+            "active": true
+        },
+        {
+            "category": "acoustiques",
+            "brand": "Tama",
+            "name": "Starclassic Walnut/Birch 5 fûts",
+            "description": "Fûts mixtes noyer et bouleau pour des graves puissants et des aigus précis.",
+            "priceInCents": 329900,
+            "stock": 0,
+            "level": "advanced",
+            "active": true
+        },
+        {
+            "category": "electroniques",
+            "brand": "Roland",
+            "name": "TD-1K Kit compact",
+            "description": "Batterie électronique compacte avec pads mesh et sons réalistes, parfaite pour s'entraîner en silence.",
+            "priceInCents": 49900,
+            "stock": 15,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "electroniques",
+            "brand": "Roland",
+            "name": "TD-17KVX2",
+            "description": "Kit à pads mesh doubles zones avec moteur de sons TD-17 et Bluetooth audio : une expérience proche de l'acoustique.",
+            "priceInCents": 159900,
+            "stock": 5,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "electroniques",
+            "brand": "Yamaha",
+            "name": "DTX6K3-X",
+            "description": "Kit électronique à pads TCS dont la sensibilité reproduit le toucher d'une vraie peau.",
+            "priceInCents": 134900,
+            "stock": 3,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "electroniques",
+            "brand": "Alesis",
+            "name": "Nitro Max",
+            "description": "Kit d'entrée de gamme avec pads mesh 8 pouces, module de 440 sons et enceinte intégrée.",
+            "priceInCents": 39900,
+            "stock": 20,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "electroniques",
+            "brand": "Roland",
+            "name": "VAD507 V-Drums Acoustic Design",
+            "description": "Kit hybride au design acoustique, sensations de jeu et finition haut de gamme.",
+            "priceInCents": 439900,
+            "stock": 0,
+            "level": "advanced",
+            "active": false
+        },
+        {
+            "category": "cymbales",
+            "brand": "Zildjian",
+            "name": "A Custom Crash 17\"",
+            "description": "Crash brillante et rapide en bronze B20, finition brillante aux aigus cristallins.",
+            "priceInCents": 31900,
+            "stock": 8,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "cymbales",
+            "brand": "Zildjian",
+            "name": "K Custom Dark Ride 20\"",
+            "description": "Ride sombre et complexe aux harmoniques riches, très appréciée en jazz et en studio.",
+            "priceInCents": 42900,
+            "stock": 3,
+            "level": "advanced",
+            "active": true
+        },
+        {
+            "category": "cymbales",
+            "brand": "Sabian",
+            "name": "B8X Performance Set",
+            "description": "Pack de cymbales abordable (hi-hats 14\", crash 16\", ride 20\") pour compléter un premier kit.",
+            "priceInCents": 29900,
+            "stock": 14,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "cymbales",
+            "brand": "Sabian",
+            "name": "HHX Evolution Hi-Hat 14\"",
+            "description": "Hi-hats dynamiques à l'attaque nette et au pied franc, conçues pour la scène.",
+            "priceInCents": 38900,
+            "stock": 6,
+            "level": "advanced",
+            "active": true
+        },
+        {
+            "category": "cymbales",
+            "brand": "Meinl",
+            "name": "Byzance Extra Dry Medium Ride 21\"",
+            "description": "Ride aux sonorités sèches et complexes, martelée à la main en Turquie.",
+            "priceInCents": 41900,
+            "stock": 0,
+            "level": "advanced",
+            "active": true
+        },
+        {
+            "category": "caisses",
+            "brand": "Pearl",
+            "name": "Sensitone Elite 14x5\"",
+            "description": "Caisse claire en alliage avec timbres Sensitone : réponse précise et puissante.",
+            "priceInCents": 39900,
+            "stock": 5,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "caisses",
+            "brand": "Tama",
+            "name": "S.L.P. Black Brass 14x6,5\"",
+            "description": "Caisse claire en laiton noir au son corsé, très ouverte et polyvalente.",
+            "priceInCents": 36900,
+            "stock": 7,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "caisses",
+            "brand": "Yamaha",
+            "name": "Recording Custom 14x5,5\"",
+            "description": "Caisse claire en bouleau enregistrée en studio, dotée d'une attaque pleine et chaude.",
+            "priceInCents": 52900,
+            "stock": 2,
+            "level": "advanced",
+            "active": true
+        },
+        {
+            "category": "caisses",
+            "brand": "Mapex",
+            "name": "Black Panther Velvetone 14x6,5\"",
+            "description": "Caisse claire en érable doublé de laiton, grande dynamique et sensibilité.",
+            "priceInCents": 29900,
+            "stock": 0,
+            "level": "intermediate",
+            "active": false
+        },
+        {
+            "category": "mains",
+            "brand": "Schlagwerk",
+            "name": "Cajón CP 4000 Medium",
+            "description": "Cajón en bouleau avec snare réglable, son équilibré : l'instrument idéal pour débuter la percussion à main.",
+            "priceInCents": 15900,
+            "stock": 18,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "mains",
+            "brand": "Meinl",
+            "name": "Djembé Headliner 12\"",
+            "description": "Djembé en acajou à peau naturelle, son chaud et basses profondes, livré avec une sangle.",
+            "priceInCents": 14900,
+            "stock": 10,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "mains",
+            "brand": "LP",
+            "name": "Aspire Congas 10\" et 11\"",
+            "description": "Paire de congas en bois avec peaux de buffle, finition et hardware solides.",
+            "priceInCents": 52900,
+            "stock": 4,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "mains",
+            "brand": "LP",
+            "name": "Bongos Matador",
+            "description": "Bongos en bois de chêne avec peaux naturelles et accastillage robuste, une référence abordable.",
+            "priceInCents": 11900,
+            "stock": 9,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "mains",
+            "brand": "Meinl",
+            "name": "Cajón Slap-Top Jumbo",
+            "description": "Cajón à large frappe avec table en bouleau, claquement net et basses généreuses.",
+            "priceInCents": 21900,
+            "stock": 0,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "mains",
+            "brand": "LP",
+            "name": "Tambourin Cyclops",
+            "description": "Tambourin à cymbalettes doublées au bruit franc et à la grande projection.",
+            "priceInCents": 3900,
+            "stock": 25,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "orchestre",
+            "brand": "Yamaha",
+            "name": "Xylophone YX-230R",
+            "description": "Xylophone de 3 octaves et demie en palissandre synthétique, au son net, destiné à l'enseignement.",
+            "priceInCents": 119900,
+            "stock": 2,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "orchestre",
+            "brand": "Adams",
+            "name": "Glockenspiel Soprano Alto",
+            "description": "Glockenspiel à lames en aluminium, mallets fournis, parfait pour l'éveil musical.",
+            "priceInCents": 14900,
+            "stock": 11,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "orchestre",
+            "brand": "Adams",
+            "name": "Timbale Concert 26\"",
+            "description": "Timbale de concert en cuivre, cuve parabolique et pédale à friction, pour l'orchestre symphonique.",
+            "priceInCents": 189900,
+            "stock": 1,
+            "level": "advanced",
+            "active": true
+        },
+        {
+            "category": "orchestre",
+            "brand": "Pearl",
+            "name": "Marimba Concert One 5 octaves",
+            "description": "Marimba de concert à lames en palissandre, résonateurs en aluminium : la référence pour les solistes.",
+            "priceInCents": 899900,
+            "stock": 0,
+            "level": "advanced",
+            "active": false
+        },
+        {
+            "category": "orchestre",
+            "brand": "Meinl",
+            "name": "Triangle Professionnel 6\"",
+            "description": "Triangle en acier à la résonance claire et longue, fourni avec son battant.",
+            "priceInCents": 2900,
+            "stock": 30,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "accessoires",
+            "brand": "Vic Firth",
+            "name": "Baguettes 5A Hickory (paire)",
+            "description": "La baguette la plus polyvalente : hickory américain, bois ovale, calibre intermédiaire.",
+            "priceInCents": 1490,
+            "stock": 60,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "accessoires",
+            "brand": "Vic Firth",
+            "name": "Balais Jazz Telescopic",
+            "description": "Balais télescopiques à gaine plastique pour des nuances douces et des nappes de jazz.",
+            "priceInCents": 2490,
+            "stock": 22,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "accessoires",
+            "brand": "Evans",
+            "name": "Peau G2 Coated 14\"",
+            "description": "Peau double épaisseur sablée au sustain maîtrisé, idéale pour caisses claires et toms.",
+            "priceInCents": 2990,
+            "stock": 35,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "accessoires",
+            "brand": "Pearl",
+            "name": "Pédale de grosse caisse Eliminator",
+            "description": "Pédale à chaîne ou courroie, réglage fin de la tension et de la course.",
+            "priceInCents": 17900,
+            "stock": 8,
+            "level": "intermediate",
+            "active": true
+        },
+        {
+            "category": "accessoires",
+            "brand": "Roc-N-Soc",
+            "name": "Siège de batteur Nitro",
+            "description": "Siège rembourré à hauteur réglable avec assise ronde et confortable pour de longues sessions.",
+            "priceInCents": 9900,
+            "stock": 0,
+            "level": "beginner",
+            "active": true
+        },
+        {
+            "category": "accessoires",
+            "brand": "Vic Firth",
+            "name": "Pad d'entraînement 12\" Heavy Hitter",
+            "description": "Pad à deux faces pour travailler rudiments et vélocité sans bruit, avec filetage.",
+            "priceInCents": 3990,
+            "stock": 16,
+            "level": "beginner",
+            "active": false
+        }
+    ]
+}
