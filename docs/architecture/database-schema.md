@@ -120,7 +120,7 @@ Exemples de catégories (données de démo, étape 5 — non figées dans le sch
 | `isActive` | `boolean` | `TINYINT(1)` | défaut `true` ; produit masqué du catalogue si `false` |
 | `createdAt` / `updatedAt` | `datetime_immutable` | `DATETIME` | non nuls |
 
-Index : `idx_product_category` (`category_id`), `idx_product_active_created` (`is_active`, `created_at`) pour la liste du catalogue, `idx_product_level` (`level`), index unique sur `slug`.
+Index : index de clé étrangère automatique sur `category_id` (nom généré par Doctrine, `IDX_…`), `idx_product_active_created` (`is_active`, `created_at`) pour la liste du catalogue, `idx_product_level` (`level`), index unique sur `slug`.
 
 ### 3.4 `Order` — table `orders`
 
@@ -251,6 +251,8 @@ erDiagram
 - `Order::addItem(Product $product, int $quantity)` n'est autorisée qu'à l'état `cart` ; elle crée le snapshot `OrderItem` et recalcule `totalInCents`. Une fois la commande sortie de `cart`, ses lignes et son total sont figés.
 - Le statut d'une `Order` ne change que par le workflow `order_process` (marking store sur `getMarking()` / `setMarking()`, réservés au composant Workflow).
 - `OrderItem` n'a aucun setter et est déclaré `readOnly` : Doctrine ignore toute modification après insertion.
+
+Table technique hors entités métier : `messenger_messages` (transport Doctrine de Messenger, créée par les migrations ; les emails actuels partent en `sync`, donc elle n'est pas alimentée par le flux courant).
 
 ## 7. Points non tranchés (à reprendre aux étapes indiquées)
 

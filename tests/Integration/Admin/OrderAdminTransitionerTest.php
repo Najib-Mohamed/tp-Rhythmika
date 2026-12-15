@@ -126,7 +126,7 @@ final class OrderAdminTransitionerTest extends IntegrationTestCase
         $commande = $this->commande([]);
 
         try {
-            $this->transitioner()->apply($commande, $transition, 'pay' === $transition ? ['payment_reference' => 'FAKE-TEST-1'] : []);
+            $this->transitioner()->apply($commande, $transition);
             self::fail('La transition doit être refusée.');
         } catch (OrderTransitionException $e) {
             self::assertStringContainsString('n\'est pas autorisée depuis le back-office', $e->getMessage());

@@ -13,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGeneratorInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 
 /**
  * Refuse proprement (flash + retour à la liste) la suppression d'une catégorie qui contient des produits :
@@ -42,7 +43,9 @@ final class CategoryDeletionGuardSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $this->requestStack->getSession()->getFlashBag()->add('danger', \sprintf(
+        /** @var FlashBagAwareSessionInterface $session */
+        $session = $this->requestStack->getSession();
+        $session->getFlashBag()->add('danger', \sprintf(
             'La catégorie « %s » contient des produits : déplacez-les ou supprimez-les avant de la supprimer.',
             $category->getName(),
         ));

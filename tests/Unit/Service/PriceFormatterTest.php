@@ -13,7 +13,7 @@ final class PriceFormatterTest extends TestCase
     #[DataProvider('cases')]
     public function testFormat(int $cents, string $expected): void
     {
-        self::assertSame($expected, (new PriceFormatter())->format($cents));
+        self::assertSame($expected, new PriceFormatter()->format($cents));
     }
 
     /**

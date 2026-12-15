@@ -107,7 +107,7 @@ final class PaiementFactifTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         foreach (['succes', 'echec', 'abandon'] as $scenario) {
-            self::assertSame(1, $crawler->filter(\sprintf('form[method="post"][action$="/%s"] input[name="_csrf_token"]', $scenario))->count(), \sprintf('Le scénario « %s » doit avoir son formulaire et son jeton CSRF.', $scenario));
+            self::assertCount(1, $crawler->filter(\sprintf('form[method="post"][action$="/%s"] input[name="_csrf_token"]', $scenario)), \sprintf('Le scénario « %s » doit avoir son formulaire et son jeton CSRF.', $scenario));
         }
     }
 
@@ -399,7 +399,7 @@ final class PaiementFactifTest extends WebTestCase
 
         $crawler = $client->request('GET', $lien);
         self::assertResponseIsSuccessful();
-        self::assertSame(1, $crawler->filter('a[href="/paiement/'.$commande->getId()->toRfc4122().'"]')->count(), 'Le bouton « Payer » doit pointer vers la passerelle.');
+        self::assertCount(1, $crawler->filter('a[href="/paiement/'.$commande->getId()->toRfc4122().'"]'), 'Le bouton « Payer » doit pointer vers la passerelle.');
         self::assertSelectorTextContains('body', 'Payer');
 
         static::getContainer()->get('state_machine.order_process')->apply($this->em()->find(Order::class, $commande->getId()), 'cancel');
@@ -407,7 +407,7 @@ final class PaiementFactifTest extends WebTestCase
 
         $crawler = $client->request('GET', $lien);
         self::assertResponseIsSuccessful();
-        self::assertSame(0, $crawler->filter('a[href^="/paiement/"]')->count(), 'Aucun bouton « Payer » sur une commande annulée.');
+        self::assertCount(0, $crawler->filter('a[href^="/paiement/"]'), 'Aucun bouton « Payer » sur une commande annulée.');
     }
 
     public function testMesCommandesListeLesCommandesDuClientHorsPanier(): void

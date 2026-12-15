@@ -7,11 +7,17 @@ namespace App\Controller\Admin;
 use App\Entity\Product;
 use App\Enum\ProductLevel;
 use App\Repository\CategoryRepository;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\OptimisticLockException;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
@@ -26,6 +32,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\EntityFilter;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
+use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Vich\UploaderBundle\Form\Type\VichImageType;
 
@@ -37,6 +45,9 @@ use Vich\UploaderBundle\Form\Type\VichImageType;
 #[IsGranted('ROLE_ADMIN')]
 final class ProductCrudController extends AbstractCrudController
 {
+    /** Champ caché (non mappé) portant la version du produit à l'ouverture du formulaire. */
+    private const VERSION_FIELD = 'versionSoumise';
+
     public function __construct(private readonly CategoryRepository $categories)
     {
     }
@@ -72,6 +83,46 @@ final class ProductCrudController extends AbstractCrudController
     }
 
     /**
+     * Verrou optimiste : la version du produit chargée à l'ouverture du formulaire est embarquée dans un champ
+     * caché (non mappé) et comparée à la version en base à l'enregistrement.
+     *
+     * @param AdminContext<Product> $context
+     *
+     * @return FormBuilderInterface<mixed>
+     */
+    public function createEditFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
+    {
+        $builder = parent::createEditFormBuilder($entityDto, $formOptions, $context);
+        $produit = $entityDto->getInstance();
+        if ($produit instanceof Product) {
+            $builder->add(self::VERSION_FIELD, HiddenType::class, ['mapped' => false, 'data' => $produit->getVersion()]);
+        }
+
+        return $builder;
+    }
+
+    /**
+     * Refuse l'enregistrement si le produit a été modifié (par un paiement ou un autre administrateur) depuis
+     * l'ouverture du formulaire : OptimisticLockException, convertie en message par AdminOptimisticLockSubscriber.
+     */
+    public function updateEntity(EntityManagerInterface $entityManager, object $entityInstance): void
+    {
+        if ($entityInstance instanceof Product) {
+            $context = $this->getContext();
+            $soumise = null !== $context
+                ? $context->getRequest()->request->all($context->getEntity()->getName())[self::VERSION_FIELD] ?? null
+                : null;
+            if (!\is_string($soumise) || !ctype_digit($soumise)) {
+                // Version absente ou falsifiée : traitée comme un conflit.
+                throw OptimisticLockException::lockFailed($entityInstance);
+            }
+            $entityManager->lock($entityInstance, LockMode::OPTIMISTIC, (int) $soumise);
+        }
+
+        parent::updateEntity($entityManager, $entityInstance);
+    }
+
+    /**
      * Le constructeur de Product exige une catégorie : on pré-sélectionne la première (par nom). Le champ
      * « Catégorie » du formulaire est obligatoire et remplace cette valeur ; aucune catégorie n'est jamais créée ici.
      */
@@ -92,7 +143,7 @@ final class ProductCrudController extends AbstractCrudController
         yield TextField::new('brand', 'Marque')->hideOnIndex();
         yield TextareaField::new('description', 'Description')->hideOnIndex();
         yield ChoiceField::new('level', 'Niveau')->setChoices(self::niveauxPourFormulaire());
-        yield MoneyField::new('priceInCents', 'Prix')->setCurrency('EUR')->setStoredAsCents(true);
+        yield MoneyField::new('priceInCents', 'Prix')->setCurrency('EUR')->setStoredAsCents(true)->setFormTypeOption('input', 'integer');
         yield IntegerField::new('stock', 'Stock')->setFormTypeOption('attr', ['min' => 0]);
         yield BooleanField::new('isActive', 'Actif')->renderAsSwitch();
         yield ImageField::new('imageFilename', 'Image')

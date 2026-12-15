@@ -1,0 +1,23 @@
+# Content Security Policy uniquement : les autres en-têtes de sécurité (X-Frame-Options, X-Content-Type-Options,
+# Referrer-Policy, Permissions-Policy) sont posés par nginx (docker/nginx/security-headers.conf) et ne sont donc
+# pas activés ici (aucune clé clickjacking / content_type / referrer_policy).
+nelmio_security:
+    csp:
+        enabled: true
+        # Exclut le profiler et la barre de debug (/_wdt, /_profiler) : leurs scripts et styles inline ne portent pas de nonce.
+        request_matcher: App\Security\CspRequestMatcher
+        # Pas d'en-têtes X-Content-Security-Policy hérités (anciens navigateurs).
+        compat_headers: false
+        enforce:
+            level1_fallback: false
+            default-src: ["'self'"]
+            # Le nonce est ajouté automatiquement dès que csp_nonce('script') est appelé (importmap, EasyAdmin).
+            script-src: ["'self'"]
+            # Google Fonts (feuilles de style) ; nonce ajouté par csp_nonce('style') (meta csp-nonce lue par Turbo).
+            style-src: ["'self'", 'https://fonts.googleapis.com']
+            font-src: ["'self'", 'https://fonts.gstatic.com']
+            img-src: ["'self'", 'data:']
+            object-src: ["'none'"]
+            base-uri: ["'self'"]
+            form-action: ["'self'"]
+            frame-ancestors: ["'none'"]

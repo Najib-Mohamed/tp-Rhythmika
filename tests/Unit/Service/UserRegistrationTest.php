@@ -28,6 +28,6 @@ final class UserRegistrationTest extends TestCase
         $donnees->plainPassword = 'un-mot-de-passe-solide-2026';
 
         $this->expectException(EmailAlreadyUsedException::class);
-        (new UserRegistration($hasher, $entityManager))->register($donnees);
+        new UserRegistration($hasher, $entityManager)->register($donnees);
     }
 }

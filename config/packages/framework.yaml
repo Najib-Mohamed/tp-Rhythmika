@@ -13,6 +13,19 @@ framework:
             interval: '1 hour'
             lock_factory: lock.factory
 
+        # Paiement factice : 10 soumissions par minute et par utilisateur.
+        payment:
+            policy: sliding_window
+            limit: 10
+            interval: '1 minute'
+            lock_factory: lock.factory
+
+    # Délai maximal des appels HTTP sortants (ex. NotCompromisedPassword / haveibeenpwned, avec skipOnError).
+    http_client:
+        default_options:
+            timeout: 3
+            max_duration: 5
+
     #esi: true
     #fragments: true
 

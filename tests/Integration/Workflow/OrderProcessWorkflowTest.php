@@ -11,10 +11,10 @@ use App\Factory\OrderFactory;
 use App\Factory\ProductFactory;
 use App\Tests\Integration\IntegrationTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
-use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Workflow\Debug\TraceableWorkflow;
+use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
 use Symfony\Component\Workflow\StateMachine;
 
 final class OrderProcessWorkflowTest extends IntegrationTestCase
@@ -50,7 +50,7 @@ final class OrderProcessWorkflowTest extends IntegrationTestCase
         $workflow = $this->workflow();
         // En mode debug, le workflow est enveloppé dans un TraceableWorkflow : on retrouve l'instance réelle.
         if ($workflow instanceof TraceableWorkflow) {
-            $workflow = (new \ReflectionProperty($workflow, 'workflow'))->getValue($workflow);
+            $workflow = new \ReflectionProperty($workflow, 'workflow')->getValue($workflow);
         }
 
         self::assertInstanceOf(StateMachine::class, $workflow, 'order_process doit être une state_machine.');

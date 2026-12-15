@@ -65,7 +65,7 @@ final class OrderConfirmationMailer implements ResetInterface
     private function send(Order $order): void
     {
         $customer = $order->getCustomer();
-        $email = (new TemplatedEmail())
+        $email = new TemplatedEmail()
             ->from(new Address($this->from, 'Rhythmika'))
             ->to(new Address($customer->getEmail(), trim($customer->getFirstName().' '.$customer->getLastName())))
             ->subject(\sprintf('Rhythmika : confirmation de votre commande %s', $order->getReference()))

@@ -12,8 +12,8 @@
             <tr>
                 <td>{{ item.productName }}</td>
                 <td>{{ item.quantity }}</td>
-                <td>{{ (item.unitPriceInCents / 100)|number_format(2, ',', ' ') }} €</td>
-                <td>{{ (item.lineTotalInCents / 100)|number_format(2, ',', ' ') }} €</td>
+                <td>{{ item.unitPriceInCents|price }}</td>
+                <td>{{ item.lineTotalInCents|price }}</td>
             </tr>
         {% else %}
             <tr>

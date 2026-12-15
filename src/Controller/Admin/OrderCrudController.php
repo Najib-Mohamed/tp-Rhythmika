@@ -9,11 +9,11 @@ use App\Enum\OrderStatus;
 use App\Exception\OrderTransitionException;
 use App\Service\Admin\OrderAdminTransitioner;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
-use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
@@ -77,18 +77,27 @@ final class OrderCrudController extends AbstractCrudController
         return $actions;
     }
 
+    /**
+     * @param AdminContext<Order> $context
+     */
     #[AdminRoute('/{entityId}/expedier', name: 'expedier', options: ['methods' => ['POST']])]
     public function expedier(AdminContext $context): Response
     {
         return $this->executer($context, 'ship');
     }
 
+    /**
+     * @param AdminContext<Order> $context
+     */
     #[AdminRoute('/{entityId}/annuler', name: 'annuler', options: ['methods' => ['POST']])]
     public function annuler(AdminContext $context): Response
     {
         return $this->executer($context, 'cancel');
     }
 
+    /**
+     * @param AdminContext<Order> $context
+     */
     #[AdminRoute('/{entityId}/rembourser', name: 'rembourser', options: ['methods' => ['POST']])]
     public function rembourser(AdminContext $context): Response
     {
@@ -97,6 +106,8 @@ final class OrderCrudController extends AbstractCrudController
 
     /**
      * Vérifie le jeton CSRF puis délègue au service ; revient toujours sur le détail de la commande.
+     *
+     * @param AdminContext<Order> $context
      */
     private function executer(AdminContext $context, string $transition): Response
     {

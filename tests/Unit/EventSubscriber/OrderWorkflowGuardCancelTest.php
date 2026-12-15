@@ -19,7 +19,7 @@ final class OrderWorkflowGuardCancelTest extends TestCase
     {
         $commande->setMarking(OrderStatus::PendingPayment);
         $event = new GuardEvent($commande, new Marking(['pending_payment' => 1]), new Transition('cancel', 'pending_payment', 'cancelled'));
-        (new OrderWorkflowGuardSubscriber())->onGuardCancel($event);
+        new OrderWorkflowGuardSubscriber()->onGuardCancel($event);
 
         return $event;
     }

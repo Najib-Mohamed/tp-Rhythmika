@@ -22,7 +22,10 @@ use Symfony\Component\Workflow\WorkflowInterface;
 final class PaymentService
 {
     /** Codes de blocage dont le message (français) peut être montré à l'utilisateur. */
-    private const USER_FACING_BLOCKERS = ['insufficient_stock', 'product_removed', 'order_already_paid'];
+    private const USER_FACING_BLOCKERS = ['insufficient_stock', 'product_removed', 'order_already_paid', 'product_inactive', 'price_changed'];
+
+    /** Codes de blocage pour lesquels l'utilisateur doit repasser par le panier (commande obsolète). */
+    private const BACK_TO_CART_BLOCKERS = ['product_inactive', 'price_changed'];
 
     public function __construct(
         private readonly PaymentGatewayInterface $gateway,
@@ -76,9 +79,7 @@ final class PaymentService
                 $blockers = $this->orderProcess->buildTransitionBlockerList($order, 'pay');
                 foreach ($blockers as $blocker) {
                     // Seuls nos gardes (messages français) sont affichés ; tout autre blocage reçoit un message générique.
-                    throw \in_array($blocker->getCode(), self::USER_FACING_BLOCKERS, true)
-                        ? new PaymentException($blocker->getMessage())
-                        : PaymentException::blocked();
+                    throw \in_array($blocker->getCode(), self::USER_FACING_BLOCKERS, true) ? new PaymentException($blocker->getMessage(), \in_array($blocker->getCode(), self::BACK_TO_CART_BLOCKERS, true)) : PaymentException::blocked();
                 }
 
                 $this->orderProcess->apply($order, 'pay', ['payment_reference' => $reference]);

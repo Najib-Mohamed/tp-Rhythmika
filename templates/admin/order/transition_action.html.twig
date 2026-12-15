@@ -1,8 +1,9 @@
-{# Action de transition de commande : formulaire POST avec jeton CSRF propre à la transition et à la commande. #}
+{# Action de transition de commande : formulaire POST avec jeton CSRF propre à la transition et à la commande.
+   La confirmation passe par data-confirm (lu par assets/admin.js) : aucun JavaScript inline (CSP). Libellé échappé par défaut. #}
 <form action="{{ action.linkUrl }}" method="post" class="d-inline"
-      onsubmit="return confirm('{{ ('Confirmer l\'action « ' ~ action.label ~ ' » ?')|e('js') }}');">
+      data-confirm="{{ 'Confirmer l\'action « ' ~ action.label ~ ' » ?' }}">
     <input type="hidden" name="_token" value="{{ csrf_token('admin_order_' ~ action.name ~ '_' ~ entity.primaryKeyValueAsString) }}">
     <button type="submit" class="btn btn-{{ action.name == 'ship' ? 'primary' : 'danger' }}">
-        {{ action.label|raw }}
+        {{ action.label }}
     </button>
 </form>

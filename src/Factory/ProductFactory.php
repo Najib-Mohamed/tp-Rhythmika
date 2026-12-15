@@ -44,7 +44,7 @@ final class ProductFactory extends PersistentObjectFactory
         return $this->instantiateWith(static function (array $attributes): Product {
             $name = (string) $attributes['name'];
             // Slug dérivé du nom (unique tant que les noms le sont).
-            $slug = (string) ($attributes['slug'] ?? strtolower((string) (new AsciiSlugger('fr'))->slug($name)));
+            $slug = (string) ($attributes['slug'] ?? strtolower((string) new AsciiSlugger('fr')->slug($name)));
 
             $product = new Product(
                 $attributes['category'],

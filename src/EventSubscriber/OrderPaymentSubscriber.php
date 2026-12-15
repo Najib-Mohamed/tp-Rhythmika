@@ -8,6 +8,7 @@ use App\Entity\Order;
 use App\Service\OrderConfirmationMailer;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Workflow\Event\Event;
+use Symfony\Component\Workflow\Event\TransitionEvent;
 
 /**
  * Effets de la transition « pay » : enregistrement du paiement, décrément des stocks, mise en file de l'email de confirmation.
@@ -27,7 +28,7 @@ final class OrderPaymentSubscriber implements EventSubscriberInterface
         ];
     }
 
-    public function onTransitionPay(Event $event): void
+    public function onTransitionPay(TransitionEvent $event): void
     {
         $order = $event->getSubject();
         if (!$order instanceof Order) {

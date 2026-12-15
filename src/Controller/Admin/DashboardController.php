@@ -8,6 +8,7 @@ use App\Repository\OrderRepository;
 use App\Repository\ProductRepository;
 use App\Repository\UserRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -41,6 +42,14 @@ final class DashboardController extends AbstractDashboardController
     {
         return Dashboard::new()
             ->setTitle('Rhythmika — Administration');
+    }
+
+    /**
+     * Script d'administration (confirmation des actions sensibles), sans JavaScript inline (CSP).
+     */
+    public function configureAssets(): Assets
+    {
+        return parent::configureAssets()->addAssetMapperEntry('admin');
     }
 
     public function configureMenuItems(): iterable

@@ -33,7 +33,7 @@ final class CategoryFactory extends PersistentObjectFactory
     {
         return $this->instantiateWith(static function (array $attributes): Category {
             $name = (string) $attributes['name'];
-            $slug = (string) ($attributes['slug'] ?? strtolower((string) (new AsciiSlugger('fr'))->slug($name)));
+            $slug = (string) ($attributes['slug'] ?? strtolower((string) new AsciiSlugger('fr')->slug($name)));
 
             $category = new Category($name, $slug);
             $category->setDescription($attributes['description'] ?? null);
